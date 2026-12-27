@@ -1,0 +1,624 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0156C7FBAA9AFBDE62D00363 /* PoseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4697B5E74CB66DC218B0BC11 /* PoseDetailView.swift */; };
+		3CC99489047EC7AD4271F4C7 /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = C120FD090CF972A4FFEB59AC /* ColorHex.swift */; };
+		5169D77BB6CDAB16FC48399F /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2F14C494AB7E7E030713C7 /* FeedbackView.swift */; };
+		5DA6C4E41D35C24C941704B2 /* SessionPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8EC0E584AEBAB473E7D6903 /* SessionPlayerView.swift */; };
+		67247188433FC67A5E075059 /* SessionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B458D5442C856A1EFCA3BEF7 /* SessionEngine.swift */; };
+		68ACA3A6CCBA56F801C0EF1B /* SequencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 287B24C899BA36088A23D67C /* SequencesView.swift */; };
+		6AA52ED6DF54978215C8ED03 /* FigureRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347BED77DE754B94761C9B62 /* FigureRenderer.swift */; };
+		6BD096312CB44E839E84426A /* DemoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4F6ACC3F8EDFDC21BAB348 /* DemoViews.swift */; };
+		807C43DB9509EFB2A42A2DD8 /* MotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54738AC1E32410E53DA94D1A /* MotionTests.swift */; };
+		8EADC90DE9B2EFACB5141719 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D15C3B62B9A3C128D48412 /* AboutView.swift */; };
+		944E762A1E785586BD3A33B6 /* ScreenshotNav.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD7D50A098F895E4769607B /* ScreenshotNav.swift */; };
+		9AF4440FE9BF81B4494373E6 /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C41E358E1DE2930D844215 /* Motion.swift */; };
+		A35B002EE270C6263050CD44 /* MotionLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E1AE347EB86F6FDBC36005C /* MotionLibrary.swift */; };
+		AA6A6CD39D0DA72487B6869F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAB215F6DF257CDE64E19B0A /* Assets.xcassets */; };
+		B7EB2A34802BA2C019D7D5F0 /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF281CB425655A442429A398 /* AppUITests.swift */; };
+		B83CEFF0F89D60CA4F335685 /* motions.json in Resources */ = {isa = PBXBuildFile; fileRef = 508D7F627315E0ED9BE8E436 /* motions.json */; };
+		C77CE87B12765B92D3BDAE17 /* Yoga.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9060159D41A9C68E1344E8A2 /* Yoga.swift */; };
+		DD22F3C8CBD9DB48EC6DF64C /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F48535B98A0626D625D46057 /* MainTabView.swift */; };
+		DFDFDD6EB584EB0EFD5B196F /* YogaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC9E2606B11D809826D25E5 /* YogaApp.swift */; };
+		E5E41D29445B4933E79782AE /* PosesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57BA4467AF2CB8AB11A5415B /* PosesView.swift */; };
+		FB6A471B64273142386587C9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63254C5D7B7BAE7147BA76ED /* Theme.swift */; };
+		FCBFF01C479E1877F60E997A /* BrandHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EE631059832A6FFBED1301 /* BrandHeader.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6645CC341F649B46B298521E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1726B8143622F746FD96FE8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C7E0AF776785224AD923F07D;
+			remoteInfo = LahLahYoga;
+		};
+		9E1EF51C1948A090E2F5A5EB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1726B8143622F746FD96FE8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C7E0AF776785224AD923F07D;
+			remoteInfo = LahLahYoga;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		22EE631059832A6FFBED1301 /* BrandHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandHeader.swift; sourceTree = "<group>"; };
+		287B24C899BA36088A23D67C /* SequencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencesView.swift; sourceTree = "<group>"; };
+		2E1AE347EB86F6FDBC36005C /* MotionLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionLibrary.swift; sourceTree = "<group>"; };
+		347BED77DE754B94761C9B62 /* FigureRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FigureRenderer.swift; sourceTree = "<group>"; };
+		3E5DBF5E6CCBF473561365AF /* LahLahYoga.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LahLahYoga.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4697B5E74CB66DC218B0BC11 /* PoseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseDetailView.swift; sourceTree = "<group>"; };
+		508D7F627315E0ED9BE8E436 /* motions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = motions.json; sourceTree = "<group>"; };
+		54738AC1E32410E53DA94D1A /* MotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTests.swift; sourceTree = "<group>"; };
+		57BA4467AF2CB8AB11A5415B /* PosesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosesView.swift; sourceTree = "<group>"; };
+		63254C5D7B7BAE7147BA76ED /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		63283FCED7E68BB701782A30 /* LahLahYogaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LahLahYogaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8AC9E2606B11D809826D25E5 /* YogaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaApp.swift; sourceTree = "<group>"; };
+		8CD7D50A098F895E4769607B /* ScreenshotNav.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotNav.swift; sourceTree = "<group>"; };
+		9060159D41A9C68E1344E8A2 /* Yoga.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Yoga.swift; sourceTree = "<group>"; };
+		95D15C3B62B9A3C128D48412 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		A9C41E358E1DE2930D844215 /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
+		B458D5442C856A1EFCA3BEF7 /* SessionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionEngine.swift; sourceTree = "<group>"; };
+		BF2F14C494AB7E7E030713C7 /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
+		C120FD090CF972A4FFEB59AC /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
+		CD4F6ACC3F8EDFDC21BAB348 /* DemoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoViews.swift; sourceTree = "<group>"; };
+		E8D60ACEC96F1110C9C80FD3 /* LahLahYogaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LahLahYogaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F48535B98A0626D625D46057 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		F8EC0E584AEBAB473E7D6903 /* SessionPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlayerView.swift; sourceTree = "<group>"; };
+		FAB215F6DF257CDE64E19B0A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FF281CB425655A442429A398 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		101C6EE8274A201CDAD9D6F0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3E5DBF5E6CCBF473561365AF /* LahLahYoga.app */,
+				63283FCED7E68BB701782A30 /* LahLahYogaTests.xctest */,
+				E8D60ACEC96F1110C9C80FD3 /* LahLahYogaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3852B123F3AE55BCC6C6DC8D = {
+			isa = PBXGroup;
+			children = (
+				42B7257C8D7DEEC2819CDB8D /* Resources */,
+				3A96D2C8358F604D13B292BB /* Sources */,
+				B44DAB9D322956AEA5F27514 /* Tests */,
+				499979B677AD9BAC0F825EB5 /* UITests */,
+				101C6EE8274A201CDAD9D6F0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3A96D2C8358F604D13B292BB /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				63254C5D7B7BAE7147BA76ED /* Theme.swift */,
+				8AC9E2606B11D809826D25E5 /* YogaApp.swift */,
+				550C094ACBA8DCFC7EE1B47F /* Models */,
+				B4AFBA4EF9D7F37CC0BE52CB /* Motion */,
+				97DBE001B075DB7799AA189F /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		42B7257C8D7DEEC2819CDB8D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FAB215F6DF257CDE64E19B0A /* Assets.xcassets */,
+				508D7F627315E0ED9BE8E436 /* motions.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		499979B677AD9BAC0F825EB5 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				FF281CB425655A442429A398 /* AppUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		550C094ACBA8DCFC7EE1B47F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B458D5442C856A1EFCA3BEF7 /* SessionEngine.swift */,
+				9060159D41A9C68E1344E8A2 /* Yoga.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		97DBE001B075DB7799AA189F /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				95D15C3B62B9A3C128D48412 /* AboutView.swift */,
+				22EE631059832A6FFBED1301 /* BrandHeader.swift */,
+				CD4F6ACC3F8EDFDC21BAB348 /* DemoViews.swift */,
+				BF2F14C494AB7E7E030713C7 /* FeedbackView.swift */,
+				F48535B98A0626D625D46057 /* MainTabView.swift */,
+				4697B5E74CB66DC218B0BC11 /* PoseDetailView.swift */,
+				57BA4467AF2CB8AB11A5415B /* PosesView.swift */,
+				8CD7D50A098F895E4769607B /* ScreenshotNav.swift */,
+				287B24C899BA36088A23D67C /* SequencesView.swift */,
+				F8EC0E584AEBAB473E7D6903 /* SessionPlayerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B44DAB9D322956AEA5F27514 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				54738AC1E32410E53DA94D1A /* MotionTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B4AFBA4EF9D7F37CC0BE52CB /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				C120FD090CF972A4FFEB59AC /* ColorHex.swift */,
+				347BED77DE754B94761C9B62 /* FigureRenderer.swift */,
+				A9C41E358E1DE2930D844215 /* Motion.swift */,
+				2E1AE347EB86F6FDBC36005C /* MotionLibrary.swift */,
+			);
+			path = Motion;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3AD1865F50318ECCFEDC0C7D /* LahLahYogaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17ADE52D402C95C657A10855 /* Build configuration list for PBXNativeTarget "LahLahYogaUITests" */;
+			buildPhases = (
+				572E09C49DE0074E2430580B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8907ACCD248AC3CD028E4EB8 /* PBXTargetDependency */,
+			);
+			name = LahLahYogaUITests;
+			packageProductDependencies = (
+			);
+			productName = LahLahYogaUITests;
+			productReference = E8D60ACEC96F1110C9C80FD3 /* LahLahYogaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C7E0AF776785224AD923F07D /* LahLahYoga */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B682F17C485E60825638F770 /* Build configuration list for PBXNativeTarget "LahLahYoga" */;
+			buildPhases = (
+				D89EB74C3982EB9D141C90BD /* Sources */,
+				38F320DB9941D7508B493CC3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LahLahYoga;
+			packageProductDependencies = (
+			);
+			productName = LahLahYoga;
+			productReference = 3E5DBF5E6CCBF473561365AF /* LahLahYoga.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D4F4A621F792C1E75CE12305 /* LahLahYogaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5D0D3875330D65780AB80221 /* Build configuration list for PBXNativeTarget "LahLahYogaTests" */;
+			buildPhases = (
+				C422DB93BE2C35FB0C1CC320 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8F56701BEAD32A2D0B6C5259 /* PBXTargetDependency */,
+			);
+			name = LahLahYogaTests;
+			packageProductDependencies = (
+			);
+			productName = LahLahYogaTests;
+			productReference = 63283FCED7E68BB701782A30 /* LahLahYogaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1726B8143622F746FD96FE8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					3AD1865F50318ECCFEDC0C7D = {
+						DevelopmentTeam = GU9WTSTX9M;
+						TestTargetID = C7E0AF776785224AD923F07D;
+					};
+					C7E0AF776785224AD923F07D = {
+						DevelopmentTeam = GU9WTSTX9M;
+						ProvisioningStyle = Automatic;
+					};
+					D4F4A621F792C1E75CE12305 = {
+						DevelopmentTeam = GU9WTSTX9M;
+					};
+				};
+			};
+			buildConfigurationList = B662FB9510A458B4D171E1BD /* Build configuration list for PBXProject "LahLahYoga" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3852B123F3AE55BCC6C6DC8D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 101C6EE8274A201CDAD9D6F0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C7E0AF776785224AD923F07D /* LahLahYoga */,
+				D4F4A621F792C1E75CE12305 /* LahLahYogaTests */,
+				3AD1865F50318ECCFEDC0C7D /* LahLahYogaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		38F320DB9941D7508B493CC3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA6A6CD39D0DA72487B6869F /* Assets.xcassets in Resources */,
+				B83CEFF0F89D60CA4F335685 /* motions.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		572E09C49DE0074E2430580B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7EB2A34802BA2C019D7D5F0 /* AppUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C422DB93BE2C35FB0C1CC320 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				807C43DB9509EFB2A42A2DD8 /* MotionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D89EB74C3982EB9D141C90BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8EADC90DE9B2EFACB5141719 /* AboutView.swift in Sources */,
+				FCBFF01C479E1877F60E997A /* BrandHeader.swift in Sources */,
+				3CC99489047EC7AD4271F4C7 /* ColorHex.swift in Sources */,
+				6BD096312CB44E839E84426A /* DemoViews.swift in Sources */,
+				5169D77BB6CDAB16FC48399F /* FeedbackView.swift in Sources */,
+				6AA52ED6DF54978215C8ED03 /* FigureRenderer.swift in Sources */,
+				DD22F3C8CBD9DB48EC6DF64C /* MainTabView.swift in Sources */,
+				9AF4440FE9BF81B4494373E6 /* Motion.swift in Sources */,
+				A35B002EE270C6263050CD44 /* MotionLibrary.swift in Sources */,
+				0156C7FBAA9AFBDE62D00363 /* PoseDetailView.swift in Sources */,
+				E5E41D29445B4933E79782AE /* PosesView.swift in Sources */,
+				944E762A1E785586BD3A33B6 /* ScreenshotNav.swift in Sources */,
+				68ACA3A6CCBA56F801C0EF1B /* SequencesView.swift in Sources */,
+				67247188433FC67A5E075059 /* SessionEngine.swift in Sources */,
+				5DA6C4E41D35C24C941704B2 /* SessionPlayerView.swift in Sources */,
+				FB6A471B64273142386587C9 /* Theme.swift in Sources */,
+				C77CE87B12765B92D3BDAE17 /* Yoga.swift in Sources */,
+				DFDFDD6EB584EB0EFD5B196F /* YogaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8907ACCD248AC3CD028E4EB8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C7E0AF776785224AD923F07D /* LahLahYoga */;
+			targetProxy = 6645CC341F649B46B298521E /* PBXContainerItemProxy */;
+		};
+		8F56701BEAD32A2D0B6C5259 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C7E0AF776785224AD923F07D /* LahLahYoga */;
+			targetProxy = 9E1EF51C1948A090E2F5A5EB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3FE539EC27B459B89F157340 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana;
+				PRODUCT_NAME = LahLahYoga;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7A65441D23C6E0BB0917B621 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LahLahYoga.app/LahLahYoga";
+			};
+			name = Release;
+		};
+		814943AD765B974D8B5DA27B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LahLahYoga.app/LahLahYoga";
+			};
+			name = Debug;
+		};
+		9228011D8EE46B4F263526E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = GU9WTSTX9M;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9F88AF12A9E7CE094405450F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LahLahYoga;
+			};
+			name = Debug;
+		};
+		A2C1ED5112DB66F54D245F0C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana;
+				PRODUCT_NAME = LahLahYoga;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B802323E0BB1DC20FEA36C19 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = GU9WTSTX9M;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EC2B75182C6461861C77CFBB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tertiaryinfotech.zenasana.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LahLahYoga;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		17ADE52D402C95C657A10855 /* Build configuration list for PBXNativeTarget "LahLahYogaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F88AF12A9E7CE094405450F /* Debug */,
+				EC2B75182C6461861C77CFBB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5D0D3875330D65780AB80221 /* Build configuration list for PBXNativeTarget "LahLahYogaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				814943AD765B974D8B5DA27B /* Debug */,
+				7A65441D23C6E0BB0917B621 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B662FB9510A458B4D171E1BD /* Build configuration list for PBXProject "LahLahYoga" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B802323E0BB1DC20FEA36C19 /* Debug */,
+				9228011D8EE46B4F263526E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B682F17C485E60825638F770 /* Build configuration list for PBXNativeTarget "LahLahYoga" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FE539EC27B459B89F157340 /* Debug */,
+				A2C1ED5112DB66F54D245F0C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1726B8143622F746FD96FE8 /* Project object */;
+}

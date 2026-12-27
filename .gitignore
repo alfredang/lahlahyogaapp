@@ -11,10 +11,10 @@
 
 # Build artifacts
 build/
-build-sim/
+build-*/
 DerivedData/
 *.xcarchive
-ZenAsana.xcodeproj/xcuserdata/
+LahLahYoga.xcodeproj/xcuserdata/
 *.xcuserstate
 
 # Captured simulator screenshots (large; one is used as screenshot.png)

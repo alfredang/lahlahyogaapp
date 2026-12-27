@@ -14,15 +14,15 @@ struct FeedbackView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("We'd love your feedback on your practice experience.")
-                        .font(.subheadline).foregroundStyle(Theme.mutedInk)
+                    BrandHeader().padding(.horizontal, -16)
+                    Text("Tell us how your practice went").font(.headline).foregroundStyle(Theme.ink)
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("TITLE").font(.caption.weight(.semibold)).foregroundStyle(Theme.mutedInk)
                         TextField("Title", text: $title)
                             .padding(14)
                             .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.surface, lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
@@ -37,7 +37,7 @@ struct FeedbackView: View {
                                 .padding(8)
                         }
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.surface, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.hairline, lineWidth: 1))
                     }
 
                     Button(action: send) {
@@ -45,16 +45,17 @@ struct FeedbackView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(canSend ? Theme.primary : Theme.mutedInk.opacity(0.4),
+                            .background(canSend ? Theme.ember : Theme.hairline,
                                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(canSend ? Theme.onEmber : Theme.mutedInk)
                     }
                     .disabled(!canSend)
                 }
-                .padding(18)
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 20)
+                .readableWidth()
             }
             .background(Theme.background)
-            .navigationTitle("Feedback")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

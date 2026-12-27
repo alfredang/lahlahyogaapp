@@ -1,191 +1,142 @@
 import SwiftUI
 
-/// Guided session player: steps through each pose with a countdown timer, an
-/// animated progress ring, and the breathing PoseFigure animation.
+/// Guided session: the figure moves into each pose, holds it and breathes with you until the time is up.
 struct SessionPlayerView: View {
     let sequence: YogaSequence
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var engine: SessionEngine
+    @State private var last = Date.now
 
-    @State private var stepIndex = 0
-    @State private var remaining = 0
-    @State private var running = true
-    @State private var finished = false
-
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    private var step: SequenceStep { sequence.steps[min(stepIndex, sequence.steps.count - 1)] }
-    private var pose: Pose { step.pose }
-    private var progress: Double {
-        step.seconds == 0 ? 0 : 1 - Double(remaining) / Double(step.seconds)
+    init(sequence: YogaSequence) {
+        self.sequence = sequence
+        var engine = SessionEngine(sequence)
+        engine.advance(by: ScreenshotNav.playerSeconds)
+        _engine = State(initialValue: engine)
     }
-    private var overallProgress: Double {
-        Double(stepIndex) / Double(sequence.steps.count)
-    }
+
+    private let ticker = Timer.publish(every: 1.0 / 30, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-
-            if finished {
-                completionView
-            } else {
-                sessionView
-            }
+            if engine.finished { completion } else { session.readableWidth(720) }
         }
-        .onAppear { remaining = step.seconds }
-        .onReceive(timer) { _ in tick() }
+        .onReceive(ticker) { now in
+            // After the app was in the background, carry on from where it was instead of jumping ahead.
+            engine.advance(by: min(0.5, now.timeIntervalSince(last)))
+            last = now
+        }
+        // The user is on the mat, not touching the phone: keep the demo visible.
+        .onAppear { last = .now; UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onChange(of: engine.finished) { _, done in if done { UIApplication.shared.isIdleTimerDisabled = false } }
     }
 
     // MARK: Session
 
-    private var sessionView: some View {
-        VStack(spacing: 0) {
-            // Top bar
+    private var session: some View {
+        let pose = engine.step.pose, motion = pose.motion
+        let frame = reduceMotion ? motion.finalFrame : motion.frame(at: engine.elapsed, loops: false)
+        let holding = engine.elapsed > motion.time(ofKey: motion.keys.count - 1)
+        return VStack(spacing: 14) {
             HStack {
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.headline).foregroundStyle(Theme.mutedInk)
-                        .frame(width: 40, height: 40)
-                        .background(Theme.surface, in: Circle())
+                    Image(systemName: "xmark").font(.headline).foregroundStyle(Theme.ink)
+                        .frame(width: 44, height: 44)
+                        .background(Theme.card, in: Circle())
                 }
-                Spacer()
-                Text(sequence.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                Spacer()
-                Text("\(stepIndex + 1)/\(sequence.steps.count)")
-                    .font(.subheadline.weight(.medium).monospacedDigit())
-                    .foregroundStyle(Theme.mutedInk)
-                    .frame(width: 40)
+                .accessibilityLabel("End session")
+                HStack(spacing: 4) {
+                    ForEach(sequence.steps.indices, id: \.self) { i in
+                        GeometryReader { bar in
+                            Capsule().fill(Theme.hairline)
+                            Capsule().fill(Theme.ember)
+                                .frame(width: bar.size.width * (i < engine.stepIndex ? 1 : i == engine.stepIndex ? engine.progress : 0))
+                        }
+                        .frame(height: 6)
+                    }
+                }
+                .padding(.leading, 6)
+                .accessibilityElement()
+                .accessibilityLabel("Pose \(engine.stepIndex + 1) of \(sequence.steps.count)")
             }
-            .padding(.horizontal, 18).padding(.top, 10)
 
-            // Overall progress
-            ProgressView(value: overallProgress)
-                .tint(Theme.primary)
-                .padding(.horizontal, 18).padding(.top, 12)
+            VStack(spacing: 10) {
+                FigureCanvas(motion: motion, frame: frame, showsPath: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .id(engine.stepIndex)
+                    .transition(.opacity)
+                Text(holding ? breath(engine.elapsed - motion.time(ofKey: motion.keys.count - 1)) : motion.keys[frame.index].cue)
+                    .font(.title3.weight(.semibold)).foregroundStyle(Theme.accent)
+            }
+            .appCard()
+            .animation(.easeInOut(duration: 0.4), value: engine.stepIndex)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(pose.steps.joined(separator: " "))
 
-            Spacer()
-
-            // Timer ring with breathing figure
-            ZStack {
-                Circle()
-                    .stroke(Theme.surface, lineWidth: 14)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(pose.stance.tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear(duration: 1), value: progress)
-
-                VStack(spacing: 14) {
-                    PoseFigure(symbol: pose.symbol, tint: pose.stance.tint, size: 130)
-                    Text(formatTime(remaining))
-                        .font(.system(size: 46, weight: .bold, design: .rounded).monospacedDigit())
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(pose.name).font(.title2.bold()).foregroundStyle(Theme.ink)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Text(formatTime(engine.remaining))
+                        .font(.system(size: 48, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(Theme.ink)
-                        .contentTransition(.numericText())
+                        .accessibilityIdentifier("remaining")
+                }
+                Spacer(minLength: 0)
+                if let next = engine.next {
+                    VStack(spacing: 2) {
+                        StillFigure(id: next.poseID, showsMat: false).equatable().frame(width: 84, height: 62)
+                        Text("Next").font(.caption.weight(.semibold)).foregroundStyle(Theme.mutedInk)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Next: \(next.pose.name)")
                 }
             }
-            .frame(width: 300, height: 300)
+            .padding(.horizontal, 4)
 
-            Spacer()
-
-            // Pose info
-            VStack(spacing: 6) {
-                Text(pose.name).font(.title2.bold()).foregroundStyle(Theme.ink)
-                Text(pose.sanskrit).font(.subheadline).italic().foregroundStyle(Theme.mutedInk)
-                Text(pose.focus).font(.subheadline).foregroundStyle(pose.stance.tint).padding(.top, 2)
-            }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 24)
-
-            // Next-up
-            if stepIndex + 1 < sequence.steps.count {
-                let next = sequence.steps[stepIndex + 1].pose
-                HStack(spacing: 8) {
-                    Text("Next").font(.caption.weight(.semibold)).foregroundStyle(Theme.mutedInk)
-                    Image(systemName: next.symbol).font(.caption).foregroundStyle(next.stance.tint)
-                    Text(next.name).font(.caption.weight(.medium)).foregroundStyle(Theme.ink)
-                }
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .background(Theme.surface, in: Capsule())
-                .padding(.top, 14)
-            }
-
-            Spacer()
-
-            // Controls
             HStack(spacing: 28) {
-                ControlButton(symbol: "backward.fill", disabled: stepIndex == 0) { previous() }
-                Button { running.toggle() } label: {
-                    Image(systemName: running ? "pause.fill" : "play.fill")
-                        .font(.system(size: 28))
-                        .foregroundStyle(.white)
+                control("backward.fill", "Previous pose") { engine.back() }
+                Button { engine.running.toggle() } label: {
+                    Image(systemName: engine.running ? "pause.fill" : "play.fill")
+                        .font(.system(size: 28)).foregroundStyle(Theme.onEmber)
                         .frame(width: 76, height: 76)
-                        .background(Theme.primary, in: Circle())
+                        .background(Theme.ember, in: Circle())
                 }
-                ControlButton(symbol: "forward.fill", disabled: false) { advance(skip: true) }
+                .accessibilityLabel(engine.running ? "Pause" : "Resume")
+                control("forward.fill", "Next pose") { engine.skip() }
             }
-            .padding(.bottom, 30)
         }
+        .padding(16)
+    }
+
+    /// The figure's chest rises for half a breath and falls for the other half.
+    private func breath(_ held: Double) -> String {
+        let phase = (held / Motion.breathTime + 0.25).truncatingRemainder(dividingBy: 1)
+        return phase < 0.5 ? "Breathe in" : "Breathe out"
+    }
+
+    private func control(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 22)).foregroundStyle(Theme.ink)
+                .frame(width: 60, height: 60)
+                .background(Theme.card, in: Circle())
+        }
+        .accessibilityLabel(label)
     }
 
     // MARK: Completion
 
-    private var completionView: some View {
-        VStack(spacing: 24) {
+    private var completion: some View {
+        VStack(spacing: 20) {
             Spacer()
-            PoseFigure(symbol: "checkmark.seal.fill", tint: Theme.sage, size: 150)
+            LoopingFigure(motion: MotionLibrary.motion("tree")).frame(height: 300)
             Text("Session complete").font(.title.bold()).foregroundStyle(Theme.ink)
-            Text("You practiced \(sequence.steps.count) poses in \(sequence.minutes) minutes. Take a breath and notice how you feel.")
-                .font(.body).foregroundStyle(Theme.mutedInk)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
+            Text("\(sequence.steps.count) poses · \(sequence.minutes) min").font(.headline).foregroundStyle(Theme.mutedInk)
             Spacer()
-            Button { dismiss() } label: {
-                Text("Done").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 16)
-                    .background(Theme.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .foregroundStyle(.white)
-            }
-            .padding(.horizontal, 24).padding(.bottom, 30)
+            Button("Done") { dismiss() }.buttonStyle(EmberButton()).readableWidth(520)
         }
-    }
-
-    // MARK: Logic
-
-    private func tick() {
-        guard running, !finished else { return }
-        if remaining > 1 {
-            remaining -= 1
-        } else {
-            advance(skip: false)
-        }
-    }
-
-    private func advance(skip: Bool) {
-        if stepIndex + 1 < sequence.steps.count {
-            stepIndex += 1
-            remaining = step.seconds
-        } else {
-            withAnimation { finished = true }
-        }
-    }
-
-    private func previous() {
-        guard stepIndex > 0 else { return }
-        stepIndex -= 1
-        remaining = step.seconds
-    }
-}
-
-private struct ControlButton: View {
-    let symbol: String
-    let disabled: Bool
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 22))
-                .foregroundStyle(disabled ? Theme.mutedInk.opacity(0.4) : Theme.ink)
-                .frame(width: 60, height: 60)
-                .background(Theme.surface, in: Circle())
-        }
-        .disabled(disabled)
+        .padding(16)
     }
 }

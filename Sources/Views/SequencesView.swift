@@ -2,22 +2,27 @@ import SwiftUI
 
 struct SequencesView: View {
     @State private var path = NavigationPath()
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 14) {
-                    ForEach(YogaLibrary.sequences) { seq in
-                        NavigationLink(value: seq) {
-                            SequenceCard(sequence: seq)
+                    BrandHeader()
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: width == .regular ? 440 : 320), spacing: 12)], spacing: 12) {
+                        ForEach(YogaLibrary.sequences) { seq in
+                            NavigationLink(value: seq) { SequenceCard(sequence: seq) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("flow-\(seq.id)")
                         }
-                        .buttonStyle(.plain)
                     }
+                    .padding(.horizontal, 16)
                 }
-                .padding(18)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
             }
             .background(Theme.background)
-            .navigationTitle("Sequences")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: YogaSequence.self) { SequenceDetailView(sequence: $0) }
         }
         .onAppear {
@@ -28,124 +33,93 @@ struct SequencesView: View {
 
 private struct SequenceCard: View {
     let sequence: YogaSequence
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(LinearGradient(colors: [Theme.primary, Theme.secondary],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                Image(systemName: sequence.symbol)
-                    .font(.system(size: 26))
-                    .foregroundStyle(.white)
-            }
-            .frame(width: 64, height: 64)
-
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 14) {
+            FlowPreview(sequence: sequence)
+                .frame(width: width == .regular ? 220 : 132, height: width == .regular ? 230 : 116)
+            VStack(alignment: .leading, spacing: 8) {
                 Text(sequence.name).font(.headline).foregroundStyle(Theme.ink)
-                Text(sequence.subtitle).font(.subheadline).foregroundStyle(Theme.mutedInk)
-                    .lineLimit(1)
-                HStack(spacing: 10) {
-                    Label("\(sequence.minutes) min", systemImage: "clock.fill")
-                    Label("\(sequence.steps.count) poses", systemImage: "figure.yoga")
-                    Text(sequence.level.rawValue)
-                        .foregroundStyle(sequence.level.color)
+                HStack(spacing: 12) {
+                    Label("\(sequence.minutes) min", systemImage: "timer")
+                    DifficultyPips(difficulty: sequence.level)
                 }
-                .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.mutedInk)
+                .font(.subheadline.weight(.medium)).foregroundStyle(Theme.mutedInk)
+                .fixedSize()
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(Theme.mutedInk)
+            Image(systemName: "play.fill")
+                .foregroundStyle(Theme.onEmber)
+                .frame(width: 44, height: 44)
+                .background(Theme.ember, in: Circle())
         }
-        .appCard()
+        .appCard(padding: 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(sequence.name), \(sequence.subtitle), \(sequence.minutes) minutes, \(sequence.level.rawValue)")
     }
 }
 
+/// The flow as a picture board: every pose in order, with its time.
 struct SequenceDetailView: View {
     let sequence: YogaSequence
     @State private var showPlayer = false
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                // Header
-                VStack(alignment: .leading, spacing: 10) {
+            VStack(spacing: 14) {
+                VStack(spacing: 10) {
+                    FlowPreview(sequence: sequence).frame(height: width == .regular ? 400 : 230)
                     HStack(spacing: 14) {
-                        Image(systemName: sequence.symbol)
-                            .font(.system(size: 30))
-                            .foregroundStyle(.white)
-                            .frame(width: 60, height: 60)
-                            .background(LinearGradient(colors: [Theme.primary, Theme.secondary],
-                                                       startPoint: .top, endPoint: .bottom),
-                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(sequence.name).font(.title2.bold()).foregroundStyle(Theme.ink)
-                            Text(sequence.subtitle).font(.subheadline).foregroundStyle(Theme.mutedInk)
-                        }
+                        Label("\(sequence.minutes) min", systemImage: "timer")
+                        Text("\(sequence.steps.count) poses")
+                        DifficultyPips(difficulty: sequence.level)
                     }
-                    HStack(spacing: 10) {
-                        MetaChip(symbol: "clock.fill", text: "\(sequence.minutes) min", tint: Theme.secondary)
-                        MetaChip(symbol: "figure.yoga", text: "\(sequence.steps.count) poses", tint: Theme.primary)
-                        MetaChip(symbol: "chart.bar.fill", text: sequence.level.rawValue, tint: sequence.level.color)
-                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
                 .appCard()
 
-                Text("Flow").font(.headline).foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 4)
-
-                ForEach(Array(sequence.steps.enumerated()), id: \.offset) { idx, step in
-                    HStack(spacing: 14) {
-                        Text("\(idx + 1)")
-                            .font(.subheadline.bold()).foregroundStyle(Theme.mutedInk)
-                            .frame(width: 22)
-                        PoseBadge(symbol: step.pose.symbol, tint: step.pose.stance.tint, size: 46)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(step.pose.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                            Text(step.pose.sanskrit).font(.caption).italic().foregroundStyle(Theme.mutedInk)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: width == .regular ? 170 : 100, maximum: 220), spacing: 10)], spacing: 10) {
+                    ForEach(Array(sequence.steps.enumerated()), id: \.offset) { i, step in
+                        VStack(spacing: 6) {
+                            StillFigure(id: step.poseID).equatable().frame(height: width == .regular ? 140 : 82)
+                            Text(step.pose.name)
+                                .font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2, reservesSpace: true)
+                            Text(formatTime(step.seconds))
+                                .font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(Theme.accent)
                         }
-                        Spacer()
-                        Text(formatTime(step.seconds))
-                            .font(.subheadline.monospacedDigit().weight(.medium))
-                            .foregroundStyle(Theme.primary)
+                        .frame(maxWidth: .infinity)
+                        .appCard(padding: 10)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(i + 1). \(step.pose.name), \(step.seconds) seconds")
                     }
-                    .padding(.vertical, 10).padding(.horizontal, 14)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.surface, lineWidth: 1))
                 }
             }
-            .padding(18)
-            .padding(.bottom, 90)
+            .padding(16)
+            .readableWidth(820)
         }
         .background(Theme.background)
         .navigationTitle(sequence.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.background, for: .navigationBar)
         .safeAreaInset(edge: .bottom) {
-            Button {
-                showPlayer = true
-            } label: {
-                Label("Start Session · \(sequence.minutes) min", systemImage: "play.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(Theme.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .foregroundStyle(.white)
-            }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 8)
-            .background(Theme.background.opacity(0.96))
+            Button { showPlayer = true } label: { Label("Start", systemImage: "play.fill") }
+                .buttonStyle(EmberButton())
+                .accessibilityIdentifier("start-session")
+                .readableWidth(520)
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .background(Theme.background)
         }
-        .fullScreenCover(isPresented: $showPlayer) {
-            SessionPlayerView(sequence: sequence)
-        }
-        .onAppear {
-            if ScreenshotNav.openPlayer { showPlayer = true }
-        }
+        .fullScreenCover(isPresented: $showPlayer) { SessionPlayerView(sequence: sequence) }
+        .onAppear { if ScreenshotNav.openPlayer { showPlayer = true } }
     }
 }
 
 func formatTime(_ seconds: Int) -> String {
-    let m = seconds / 60, s = seconds % 60
-    return m > 0 ? String(format: "%d:%02d", m, s) : "\(s)s"
+    seconds >= 60 ? String(format: "%d:%02d", seconds / 60, seconds % 60) : "\(seconds)s"
 }

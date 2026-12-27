@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 // MARK: - Stance state
 
@@ -15,29 +15,17 @@ enum Stance: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
-    var symbol: String {
+    /// The pose drawn as this group's picture in the filter row.
+    var examplePose: String {
         switch self {
-        case .standing:    return "figure.stand"
-        case .seated:      return "figure.seated.side"
-        case .supine:      return "figure.flexibility"
-        case .prone:       return "figure.core.training"
-        case .kneeling:    return "figure.barre"
-        case .balancing:   return "figure.yoga"
-        case .inversion:   return "figure.gymnastics"
-        case .restorative: return "figure.mind.and.body"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .standing:    return Theme.sage
-        case .seated:      return Theme.clay
-        case .supine:      return Theme.sky
-        case .prone:       return Theme.coral
-        case .kneeling:    return Theme.amber
-        case .balancing:   return Theme.primary
-        case .inversion:   return Theme.plum
-        case .restorative: return Theme.teal
+        case .standing:    "warrior2"
+        case .seated:      "butterfly"
+        case .supine:      "bridge"
+        case .prone:       "cobra"
+        case .kneeling:    "cat"
+        case .balancing:   "tree"
+        case .inversion:   "downdog"
+        case .restorative: "child"
         }
     }
 }
@@ -56,14 +44,6 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable {
         case .advanced: return 3
         }
     }
-
-    var color: Color {
-        switch self {
-        case .beginner:     return Theme.sage
-        case .intermediate: return Theme.amber
-        case .advanced:     return Theme.coral
-        }
-    }
 }
 
 // MARK: - Pose
@@ -72,13 +52,15 @@ struct Pose: Identifiable, Hashable, Codable {
     let id: String
     let name: String          // common English name
     let sanskrit: String      // Sanskrit name
-    let symbol: String        // SF Symbol used as the icon / animated figure
     let stance: Stance
     let difficulty: Difficulty
     let focus: String         // one-line focus
     let benefits: [String]
-    let steps: [String]
+    let steps: [String]       // full instructions, read out by VoiceOver
     let defaultHold: Int      // seconds typically held
+
+    /// The animated demo. Every pose has one (checked by the unit tests).
+    var motion: Motion { MotionLibrary.motion(id) }
 
     static func == (lhs: Pose, rhs: Pose) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
@@ -86,8 +68,7 @@ struct Pose: Identifiable, Hashable, Codable {
 
 // MARK: - Sequence
 
-struct SequenceStep: Identifiable, Hashable, Codable {
-    var id: String { poseID }
+struct SequenceStep: Hashable, Codable {
     let poseID: String
     let seconds: Int          // hold time for this step in this sequence
 
@@ -98,7 +79,6 @@ struct YogaSequence: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let subtitle: String
-    let symbol: String
     let level: Difficulty
     let steps: [SequenceStep]
 
@@ -122,7 +102,7 @@ enum YogaLibrary {
 
     static let poses: [Pose] = [
         Pose(id: "mountain", name: "Mountain Pose", sanskrit: "Tadasana",
-             symbol: "figure.stand", stance: .standing, difficulty: .beginner,
+             stance: .standing, difficulty: .beginner,
              focus: "Grounding & posture",
              benefits: ["Improves posture", "Builds body awareness", "Strengthens thighs & ankles"],
              steps: ["Stand with feet hip-width, weight even across both feet.",
@@ -131,7 +111,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "forward_fold", name: "Standing Forward Fold", sanskrit: "Uttanasana",
-             symbol: "figure.flexibility", stance: .standing, difficulty: .beginner,
+             stance: .standing, difficulty: .beginner,
              focus: "Hamstring release",
              benefits: ["Stretches hamstrings & calves", "Calms the mind", "Relieves lower-back tension"],
              steps: ["From Mountain, hinge at the hips and fold forward.",
@@ -140,7 +120,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "chair", name: "Chair Pose", sanskrit: "Utkatasana",
-             symbol: "figure.cooldown", stance: .standing, difficulty: .intermediate,
+             stance: .standing, difficulty: .intermediate,
              focus: "Leg & core strength",
              benefits: ["Strengthens quads & glutes", "Tones the core", "Builds heat"],
              steps: ["Feet together, bend the knees and sink the hips back.",
@@ -149,7 +129,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "warrior1", name: "Warrior I", sanskrit: "Virabhadrasana I",
-             symbol: "figure.strengthtraining.functional", stance: .standing, difficulty: .intermediate,
+             stance: .standing, difficulty: .intermediate,
              focus: "Strength & stability",
              benefits: ["Strengthens legs", "Opens chest & hips", "Improves focus"],
              steps: ["Step one foot back, back toes at 45°.",
@@ -158,7 +138,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "warrior2", name: "Warrior II", sanskrit: "Virabhadrasana II",
-             symbol: "figure.martial.arts", stance: .standing, difficulty: .intermediate,
+             stance: .standing, difficulty: .intermediate,
              focus: "Stamina & openness",
              benefits: ["Strengthens legs & ankles", "Opens hips & chest", "Builds endurance"],
              steps: ["From a wide stance, turn the front foot out 90°.",
@@ -167,7 +147,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "triangle", name: "Triangle Pose", sanskrit: "Trikonasana",
-             symbol: "figure.flexibility", stance: .standing, difficulty: .intermediate,
+             stance: .standing, difficulty: .intermediate,
              focus: "Side-body stretch",
              benefits: ["Stretches hips, hamstrings & spine", "Opens the chest", "Improves balance"],
              steps: ["From a wide stance, reach the front hand forward then down.",
@@ -176,7 +156,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "tree", name: "Tree Pose", sanskrit: "Vrksasana",
-             symbol: "figure.yoga", stance: .balancing, difficulty: .beginner,
+             stance: .balancing, difficulty: .beginner,
              focus: "Balance & focus",
              benefits: ["Improves balance", "Strengthens legs & core", "Calms & centers the mind"],
              steps: ["Shift weight onto one foot.",
@@ -185,7 +165,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "eagle", name: "Eagle Pose", sanskrit: "Garudasana",
-             symbol: "figure.yoga", stance: .balancing, difficulty: .advanced,
+             stance: .balancing, difficulty: .advanced,
              focus: "Concentration",
              benefits: ["Strengthens ankles & calves", "Stretches shoulders & upper back", "Sharpens focus"],
              steps: ["Bend the knees, cross one thigh over the other.",
@@ -194,7 +174,7 @@ enum YogaLibrary {
              defaultHold: 20),
 
         Pose(id: "downdog", name: "Downward-Facing Dog", sanskrit: "Adho Mukha Svanasana",
-             symbol: "figure.gymnastics", stance: .inversion, difficulty: .beginner,
+             stance: .inversion, difficulty: .beginner,
              focus: "Full-body lengthening",
              benefits: ["Stretches hamstrings, calves & shoulders", "Strengthens arms", "Energizes the body"],
              steps: ["From hands and knees, tuck the toes and lift the hips up and back.",
@@ -203,7 +183,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "cobra", name: "Cobra Pose", sanskrit: "Bhujangasana",
-             symbol: "figure.core.training", stance: .prone, difficulty: .beginner,
+             stance: .prone, difficulty: .beginner,
              focus: "Spine extension",
              benefits: ["Strengthens the spine", "Opens chest & shoulders", "Eases back stiffness"],
              steps: ["Lie face-down, hands under the shoulders.",
@@ -212,7 +192,7 @@ enum YogaLibrary {
              defaultHold: 20),
 
         Pose(id: "updog", name: "Upward-Facing Dog", sanskrit: "Urdhva Mukha Svanasana",
-             symbol: "figure.core.training", stance: .prone, difficulty: .intermediate,
+             stance: .prone, difficulty: .intermediate,
              focus: "Chest opener",
              benefits: ["Strengthens arms & spine", "Opens chest & lungs", "Improves posture"],
              steps: ["From low plank, straighten the arms and roll the shoulders back.",
@@ -221,7 +201,7 @@ enum YogaLibrary {
              defaultHold: 15),
 
         Pose(id: "plank", name: "Plank Pose", sanskrit: "Phalakasana",
-             symbol: "figure.core.training", stance: .prone, difficulty: .intermediate,
+             stance: .prone, difficulty: .intermediate,
              focus: "Core stability",
              benefits: ["Strengthens core, arms & wrists", "Builds whole-body stability", "Improves posture"],
              steps: ["From hands and knees, step the feet back.",
@@ -230,7 +210,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "child", name: "Child's Pose", sanskrit: "Balasana",
-             symbol: "figure.mind.and.body", stance: .restorative, difficulty: .beginner,
+             stance: .restorative, difficulty: .beginner,
              focus: "Rest & reset",
              benefits: ["Calms the nervous system", "Gently stretches hips & back", "Relieves fatigue"],
              steps: ["Kneel and sit the hips back toward the heels.",
@@ -239,7 +219,7 @@ enum YogaLibrary {
              defaultHold: 45),
 
         Pose(id: "cat", name: "Cat Pose", sanskrit: "Marjaryasana",
-             symbol: "figure.barre", stance: .kneeling, difficulty: .beginner,
+             stance: .kneeling, difficulty: .beginner,
              focus: "Spinal mobility",
              benefits: ["Mobilizes the spine", "Eases back tension", "Links breath to movement"],
              steps: ["On hands and knees, exhale and round the spine.",
@@ -248,7 +228,7 @@ enum YogaLibrary {
              defaultHold: 15),
 
         Pose(id: "cow", name: "Cow Pose", sanskrit: "Bitilasana",
-             symbol: "figure.barre", stance: .kneeling, difficulty: .beginner,
+             stance: .kneeling, difficulty: .beginner,
              focus: "Spinal mobility",
              benefits: ["Mobilizes the spine", "Opens the chest", "Warms the back body"],
              steps: ["On hands and knees, inhale and drop the belly.",
@@ -257,7 +237,7 @@ enum YogaLibrary {
              defaultHold: 15),
 
         Pose(id: "lunge", name: "Low Lunge", sanskrit: "Anjaneyasana",
-             symbol: "figure.strengthtraining.functional", stance: .kneeling, difficulty: .beginner,
+             stance: .kneeling, difficulty: .beginner,
              focus: "Hip flexor opener",
              benefits: ["Stretches hip flexors & quads", "Opens the chest", "Builds balance"],
              steps: ["Step one foot forward, lower the back knee.",
@@ -266,7 +246,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "seated_fold", name: "Seated Forward Bend", sanskrit: "Paschimottanasana",
-             symbol: "figure.seated.side", stance: .seated, difficulty: .intermediate,
+             stance: .seated, difficulty: .intermediate,
              focus: "Deep back stretch",
              benefits: ["Stretches hamstrings & spine", "Calms the mind", "Aids digestion"],
              steps: ["Sit with legs extended, flex the feet.",
@@ -275,7 +255,7 @@ enum YogaLibrary {
              defaultHold: 45),
 
         Pose(id: "butterfly", name: "Bound Angle", sanskrit: "Baddha Konasana",
-             symbol: "figure.seated.side", stance: .seated, difficulty: .beginner,
+             stance: .seated, difficulty: .beginner,
              focus: "Hip opener",
              benefits: ["Opens hips & inner thighs", "Improves circulation", "Soothes the mind"],
              steps: ["Sit and bring the soles of the feet together.",
@@ -284,7 +264,7 @@ enum YogaLibrary {
              defaultHold: 45),
 
         Pose(id: "seated_twist", name: "Seated Twist", sanskrit: "Ardha Matsyendrasana",
-             symbol: "figure.seated.side", stance: .seated, difficulty: .intermediate,
+             stance: .seated, difficulty: .intermediate,
              focus: "Spinal twist",
              benefits: ["Mobilizes the spine", "Aids digestion", "Relieves back tension"],
              steps: ["Sit tall, cross one foot over the opposite thigh.",
@@ -293,7 +273,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "bridge", name: "Bridge Pose", sanskrit: "Setu Bandhasana",
-             symbol: "figure.flexibility", stance: .supine, difficulty: .beginner,
+             stance: .supine, difficulty: .beginner,
              focus: "Back & glute strength",
              benefits: ["Strengthens back & glutes", "Opens the chest", "Energizes the body"],
              steps: ["Lie on your back, knees bent, feet hip-width.",
@@ -302,7 +282,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "supine_twist", name: "Supine Twist", sanskrit: "Supta Matsyendrasana",
-             symbol: "figure.flexibility", stance: .supine, difficulty: .beginner,
+             stance: .supine, difficulty: .beginner,
              focus: "Gentle release",
              benefits: ["Releases the lower back", "Stretches glutes & spine", "Calms the body"],
              steps: ["Lie on your back and hug one knee in.",
@@ -311,7 +291,7 @@ enum YogaLibrary {
              defaultHold: 30),
 
         Pose(id: "legs_up", name: "Legs Up the Wall", sanskrit: "Viparita Karani",
-             symbol: "figure.mind.and.body", stance: .restorative, difficulty: .beginner,
+             stance: .restorative, difficulty: .beginner,
              focus: "Deep restoration",
              benefits: ["Relieves tired legs", "Calms the nervous system", "Improves circulation"],
              steps: ["Sit beside a wall, then swing the legs up.",
@@ -320,7 +300,7 @@ enum YogaLibrary {
              defaultHold: 60),
 
         Pose(id: "corpse", name: "Corpse Pose", sanskrit: "Savasana",
-             symbol: "figure.mind.and.body", stance: .restorative, difficulty: .beginner,
+             stance: .restorative, difficulty: .beginner,
              focus: "Total relaxation",
              benefits: ["Deep relaxation", "Integrates the practice", "Reduces stress"],
              steps: ["Lie flat on your back, legs relaxed open.",
@@ -329,7 +309,7 @@ enum YogaLibrary {
              defaultHold: 90),
 
         Pose(id: "boat", name: "Boat Pose", sanskrit: "Navasana",
-             symbol: "figure.core.training", stance: .seated, difficulty: .advanced,
+             stance: .seated, difficulty: .advanced,
              focus: "Core power",
              benefits: ["Strengthens core & hip flexors", "Improves balance", "Builds focus"],
              steps: ["Sit and lean back slightly, lift the feet.",
@@ -343,7 +323,7 @@ enum YogaLibrary {
     static let sequences: [YogaSequence] = [
         YogaSequence(
             id: "sun_a", name: "Sun Salutation A", subtitle: "The classic flowing warm-up",
-            symbol: "sun.max.fill", level: .beginner,
+            level: .beginner,
             steps: [
                 SequenceStep(poseID: "mountain", seconds: 20),
                 SequenceStep(poseID: "forward_fold", seconds: 20),
@@ -356,7 +336,7 @@ enum YogaLibrary {
 
         YogaSequence(
             id: "morning", name: "Morning Wake-Up", subtitle: "Gentle flow to start the day",
-            symbol: "sunrise.fill", level: .beginner,
+            level: .beginner,
             steps: [
                 SequenceStep(poseID: "child", seconds: 40),
                 SequenceStep(poseID: "cat", seconds: 20),
@@ -370,7 +350,7 @@ enum YogaLibrary {
 
         YogaSequence(
             id: "strength", name: "Power & Strength", subtitle: "Build heat and stability",
-            symbol: "flame.fill", level: .intermediate,
+            level: .intermediate,
             steps: [
                 SequenceStep(poseID: "chair", seconds: 30),
                 SequenceStep(poseID: "warrior1", seconds: 30),
@@ -384,7 +364,7 @@ enum YogaLibrary {
 
         YogaSequence(
             id: "balance", name: "Balance & Focus", subtitle: "Steady the body and the mind",
-            symbol: "scope", level: .intermediate,
+            level: .intermediate,
             steps: [
                 SequenceStep(poseID: "mountain", seconds: 30),
                 SequenceStep(poseID: "tree", seconds: 40),
@@ -396,7 +376,7 @@ enum YogaLibrary {
 
         YogaSequence(
             id: "evening", name: "Evening Wind-Down", subtitle: "Release tension before sleep",
-            symbol: "moon.stars.fill", level: .beginner,
+            level: .beginner,
             steps: [
                 SequenceStep(poseID: "cat", seconds: 20),
                 SequenceStep(poseID: "cow", seconds: 20),
@@ -410,7 +390,7 @@ enum YogaLibrary {
 
         YogaSequence(
             id: "hips", name: "Hip Opener Flow", subtitle: "Deep release for tight hips",
-            symbol: "leaf.fill", level: .intermediate,
+            level: .intermediate,
             steps: [
                 SequenceStep(poseID: "downdog", seconds: 30),
                 SequenceStep(poseID: "lunge", seconds: 40),

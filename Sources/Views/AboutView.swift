@@ -1,71 +1,77 @@
 import SwiftUI
 
 struct AboutView: View {
-    private let developerURL = URL(string: "https://www.tertiaryinfotech.com")!
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.light
 
-    private var versionString: String {
-        let i = Bundle.main.infoDictionary
-        let s = i?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let b = i?["CFBundleVersion"] as? String ?? "1"
-        return "\(s) (\(b))"
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // App card
-                    VStack(alignment: .center, spacing: 14) {
-                        PoseFigure(symbol: "figure.yoga", tint: Theme.primary, size: 96, animated: false)
-                        Text("ZenAsana").font(.title2.bold()).foregroundStyle(Theme.ink)
-                        Text("Learn essential yoga poses with clear guidance and flow through timed sequences for every part of your day — all in a calm, distraction-free space.")
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.mutedInk)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .appCard(padding: 22)
+        ScrollView {
+            VStack(spacing: 14) {
+                BrandHeader().padding(.horizontal, -16)
 
-                    // Developer card
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("DEVELOPER").font(.caption.weight(.semibold)).foregroundStyle(Theme.mutedInk)
-                            .padding(.bottom, 6)
-                        Label("Tertiary Infotech Academy Pte Ltd", systemImage: "building.2.fill")
-                            .foregroundStyle(Theme.ink)
-                            .padding(.vertical, 14)
-                        Divider()
-                        Link(destination: developerURL) {
-                            Label("tertiaryinfotech.com", systemImage: "globe")
-                                .foregroundStyle(Theme.primary)
-                        }
-                        .padding(.vertical, 14)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCard()
+                VStack(spacing: 10) {
+                    LoopingFigure(motion: MotionLibrary.motion("warrior2")).frame(height: 190)
+                    Text("Watch the pose, then move with it.").font(.headline).foregroundStyle(Theme.ink)
+                }
+                .frame(maxWidth: .infinity)
+                .appCard()
 
-                    // Practice safely card
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Practice safely", systemImage: "heart.text.square.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Theme.primary)
-                        Text("ZenAsana is for general wellness and education. Move within your limits, never force a pose, and consult a healthcare professional before starting if you have any injury or medical condition.")
-                            .font(.footnote).foregroundStyle(Theme.mutedInk)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Theme").font(.headline).foregroundStyle(Theme.ink)
+                    Picker("Theme", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCard()
+                    .pickerStyle(.segmented)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appCard()
 
-                    // Version row
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Practise safely", systemImage: "heart.fill").font(.headline).foregroundStyle(Theme.ink)
+                    Text("LahLah Yoga is for general wellness and education. Move within your limits and never force a pose. See a healthcare professional first if you have an injury or a medical condition.")
+                        .font(.footnote).foregroundStyle(Theme.mutedInk)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appCard()
+
+                VStack(spacing: 0) {
+                    row("Tertiary Infotech Academy Pte Ltd", "globe", "https://www.tertiaryinfotech.com")
+                    Divider()
+                    row("Privacy Policy", "hand.raised.fill", "https://www.tertiaryinfotech.com/privacy")
+                    Divider()
+                    row("Terms of Use", "doc.text.fill", "https://www.tertiaryinfotech.com/terms")
+                    Divider()
                     HStack {
                         Text("Version").foregroundStyle(Theme.ink)
                         Spacer()
-                        Text(versionString).foregroundStyle(Theme.mutedInk)
+                        Text(version).foregroundStyle(Theme.mutedInk)
                     }
-                    .padding(.horizontal, 4)
+                    .padding(.vertical, 13)
                 }
-                .padding(18)
+                .font(.subheadline)
+                .padding(.vertical, -10)
+                .appCard()
             }
-            .background(Theme.background)
-            .navigationTitle("About")
+            .padding(.horizontal, 16)
+            .padding(.top, 8).padding(.bottom, 20)
+            .readableWidth()
+        }
+        .background(Theme.background)
+    }
+
+    private func row(_ title: String, _ symbol: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            HStack {
+                Label(title, systemImage: symbol).foregroundStyle(Theme.accent)
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(Theme.mutedInk)
+            }
+            .padding(.vertical, 13)
+            .contentShape(Rectangle())
         }
     }
 }
