@@ -21,3 +21,7 @@ LahLahYoga.xcodeproj/xcuserdata/
 shots/
 
 .DS_Store
+
+# Distribution archives and source material: never pushed
+*.zip
+**/reference/
