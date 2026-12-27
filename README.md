@@ -5,7 +5,8 @@ and a guided session that moves and breathes with you.
 
 [![Download on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/app/id6782540959)
 
-The app was called ZenAsana until version 2.0. An Android app with the same poses and flows is on its way to Google Play.
+The app was called ZenAsana until version 2.0. The Android app, with the same
+poses and flows, is [lahlahyogaapp_android](https://github.com/alfredang/lahlahyogaapp_android).
 
 ![LahLah Yoga](screenshot.png)
 
