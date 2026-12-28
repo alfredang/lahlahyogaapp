@@ -70,9 +70,15 @@ struct Pose: Identifiable, Hashable, Codable {
 
 struct SequenceStep: Hashable, Codable {
     let poseID: String
-    let seconds: Int          // hold time for this step in this sequence
+    let seconds: Int          // time for this step in this sequence, with the way into the pose
+    let otherSide: Bool       // the second side of a pose that is practised on both
+
+    init(poseID: String, seconds: Int, otherSide: Bool = false) {
+        (self.poseID, self.seconds, self.otherSide) = (poseID, seconds, otherSide)
+    }
 
     var pose: Pose { YogaLibrary.pose(poseID) }
+    var title: String { otherSide ? "\(pose.name), other side" : pose.name }
 }
 
 struct YogaSequence: Identifiable, Hashable, Codable {
@@ -81,6 +87,9 @@ struct YogaSequence: Identifiable, Hashable, Codable {
     let subtitle: String
     let level: Difficulty
     let steps: [SequenceStep]
+
+    /// The whole flow as one movement, step for step (checked by the unit tests).
+    var motion: FlowMotion { MotionLibrary.flow(id) }
 
     var totalSeconds: Int { steps.reduce(0) { $0 + $1.seconds } }
     var minutes: Int { Int((Double(totalSeconds) / 60.0).rounded()) }
@@ -110,6 +119,15 @@ enum YogaLibrary {
                      "Arms by your sides, palms forward. Breathe steady and tall."],
              defaultHold: 30),
 
+        Pose(id: "upward_salute", name: "Upward Salute", sanskrit: "Urdhva Hastasana",
+             stance: .standing, difficulty: .beginner,
+             focus: "Full-length stretch",
+             benefits: ["Stretches the sides, shoulders & belly", "Improves posture", "Opens the breath"],
+             steps: ["From Mountain, inhale and sweep the arms forward and up.",
+                     "Reach through the fingertips, shoulders away from the ears.",
+                     "Look up gently without dropping the head back."],
+             defaultHold: 15),
+
         Pose(id: "forward_fold", name: "Standing Forward Fold", sanskrit: "Uttanasana",
              stance: .standing, difficulty: .beginner,
              focus: "Hamstring release",
@@ -118,6 +136,15 @@ enum YogaLibrary {
                      "Let the head hang heavy; soften the knees if needed.",
                      "Hold opposite elbows or rest hands on the floor."],
              defaultHold: 30),
+
+        Pose(id: "half_lift", name: "Half Lift", sanskrit: "Ardha Uttanasana",
+             stance: .standing, difficulty: .beginner,
+             focus: "Long, flat back",
+             benefits: ["Strengthens the back", "Stretches hamstrings", "Links breath to movement"],
+             steps: ["From a forward fold, inhale and lift the chest halfway.",
+                     "Slide the hands to the shins and lengthen the spine flat.",
+                     "Look at the floor just ahead, neck long."],
+             defaultHold: 15),
 
         Pose(id: "chair", name: "Chair Pose", sanskrit: "Utkatasana",
              stance: .standing, difficulty: .intermediate,
@@ -208,6 +235,15 @@ enum YogaLibrary {
                      "Stack shoulders over wrists, body in one line.",
                      "Engage the core and quads; gaze just past the hands."],
              defaultHold: 30),
+
+        Pose(id: "low_plank", name: "Low Plank", sanskrit: "Chaturanga Dandasana",
+             stance: .prone, difficulty: .advanced,
+             focus: "Arm & core strength",
+             benefits: ["Strengthens arms, shoulders & core", "Builds control", "Prepares for arm balances"],
+             steps: ["From Plank, shift the shoulders slightly forward of the wrists.",
+                     "Lower slowly, elbows hugged in to the ribs.",
+                     "Stop at elbow height, body in one line. Lower the knees if needed."],
+             defaultHold: 10),
 
         Pose(id: "child", name: "Child's Pose", sanskrit: "Balasana",
              stance: .restorative, difficulty: .beginner,
@@ -325,13 +361,18 @@ enum YogaLibrary {
             id: "sun_a", name: "Sun Salutation A", subtitle: "The classic flowing warm-up",
             level: .beginner,
             steps: [
-                SequenceStep(poseID: "mountain", seconds: 20),
-                SequenceStep(poseID: "forward_fold", seconds: 20),
-                SequenceStep(poseID: "plank", seconds: 20),
-                SequenceStep(poseID: "cobra", seconds: 20),
-                SequenceStep(poseID: "downdog", seconds: 40),
-                SequenceStep(poseID: "forward_fold", seconds: 20),
-                SequenceStep(poseID: "mountain", seconds: 20),
+                SequenceStep(poseID: "mountain", seconds: 15),
+                SequenceStep(poseID: "upward_salute", seconds: 10),
+                SequenceStep(poseID: "forward_fold", seconds: 15),
+                SequenceStep(poseID: "half_lift", seconds: 10),
+                SequenceStep(poseID: "plank", seconds: 15),
+                SequenceStep(poseID: "low_plank", seconds: 8),
+                SequenceStep(poseID: "cobra", seconds: 12),
+                SequenceStep(poseID: "downdog", seconds: 35),
+                SequenceStep(poseID: "half_lift", seconds: 10),
+                SequenceStep(poseID: "forward_fold", seconds: 15),
+                SequenceStep(poseID: "upward_salute", seconds: 10),
+                SequenceStep(poseID: "mountain", seconds: 15),
             ]),
 
         YogaSequence(
@@ -341,11 +382,15 @@ enum YogaLibrary {
                 SequenceStep(poseID: "child", seconds: 40),
                 SequenceStep(poseID: "cat", seconds: 20),
                 SequenceStep(poseID: "cow", seconds: 20),
-                SequenceStep(poseID: "downdog", seconds: 40),
-                SequenceStep(poseID: "lunge", seconds: 30),
-                SequenceStep(poseID: "forward_fold", seconds: 30),
-                SequenceStep(poseID: "mountain", seconds: 30),
-                SequenceStep(poseID: "tree", seconds: 30),
+                SequenceStep(poseID: "downdog", seconds: 30),
+                SequenceStep(poseID: "lunge", seconds: 25),
+                SequenceStep(poseID: "downdog", seconds: 15),
+                SequenceStep(poseID: "lunge", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "forward_fold", seconds: 25),
+                SequenceStep(poseID: "upward_salute", seconds: 10),
+                SequenceStep(poseID: "mountain", seconds: 20),
+                SequenceStep(poseID: "tree", seconds: 25),
+                SequenceStep(poseID: "tree", seconds: 25, otherSide: true),
             ]),
 
         YogaSequence(
@@ -353,11 +398,16 @@ enum YogaLibrary {
             level: .intermediate,
             steps: [
                 SequenceStep(poseID: "chair", seconds: 30),
-                SequenceStep(poseID: "warrior1", seconds: 30),
-                SequenceStep(poseID: "warrior2", seconds: 30),
-                SequenceStep(poseID: "triangle", seconds: 30),
-                SequenceStep(poseID: "plank", seconds: 40),
-                SequenceStep(poseID: "updog", seconds: 20),
+                SequenceStep(poseID: "warrior1", seconds: 25),
+                SequenceStep(poseID: "warrior2", seconds: 25),
+                SequenceStep(poseID: "triangle", seconds: 25),
+                SequenceStep(poseID: "warrior1", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "warrior2", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "triangle", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "plank", seconds: 30),
+                SequenceStep(poseID: "low_plank", seconds: 10),
+                SequenceStep(poseID: "updog", seconds: 15),
+                SequenceStep(poseID: "downdog", seconds: 20),
                 SequenceStep(poseID: "boat", seconds: 30),
                 SequenceStep(poseID: "bridge", seconds: 30),
             ]),
@@ -366,11 +416,15 @@ enum YogaLibrary {
             id: "balance", name: "Balance & Focus", subtitle: "Steady the body and the mind",
             level: .intermediate,
             steps: [
-                SequenceStep(poseID: "mountain", seconds: 30),
-                SequenceStep(poseID: "tree", seconds: 40),
-                SequenceStep(poseID: "warrior2", seconds: 30),
-                SequenceStep(poseID: "eagle", seconds: 30),
-                SequenceStep(poseID: "triangle", seconds: 30),
+                SequenceStep(poseID: "mountain", seconds: 20),
+                SequenceStep(poseID: "tree", seconds: 30),
+                SequenceStep(poseID: "tree", seconds: 30, otherSide: true),
+                SequenceStep(poseID: "warrior2", seconds: 25),
+                SequenceStep(poseID: "warrior2", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "eagle", seconds: 25),
+                SequenceStep(poseID: "eagle", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "triangle", seconds: 25),
+                SequenceStep(poseID: "triangle", seconds: 25, otherSide: true),
                 SequenceStep(poseID: "boat", seconds: 30),
             ]),
 
@@ -380,25 +434,31 @@ enum YogaLibrary {
             steps: [
                 SequenceStep(poseID: "cat", seconds: 20),
                 SequenceStep(poseID: "cow", seconds: 20),
-                SequenceStep(poseID: "child", seconds: 45),
-                SequenceStep(poseID: "seated_fold", seconds: 45),
-                SequenceStep(poseID: "butterfly", seconds: 45),
-                SequenceStep(poseID: "supine_twist", seconds: 60),
+                SequenceStep(poseID: "child", seconds: 40),
+                SequenceStep(poseID: "seated_fold", seconds: 50),
+                SequenceStep(poseID: "butterfly", seconds: 40),
+                SequenceStep(poseID: "supine_twist", seconds: 40),
+                SequenceStep(poseID: "supine_twist", seconds: 40, otherSide: true),
                 SequenceStep(poseID: "legs_up", seconds: 60),
-                SequenceStep(poseID: "corpse", seconds: 90),
+                SequenceStep(poseID: "corpse", seconds: 75),
             ]),
 
         YogaSequence(
             id: "hips", name: "Hip Opener Flow", subtitle: "Deep release for tight hips",
             level: .intermediate,
             steps: [
-                SequenceStep(poseID: "downdog", seconds: 30),
-                SequenceStep(poseID: "lunge", seconds: 40),
-                SequenceStep(poseID: "warrior2", seconds: 30),
-                SequenceStep(poseID: "triangle", seconds: 30),
-                SequenceStep(poseID: "butterfly", seconds: 45),
-                SequenceStep(poseID: "seated_twist", seconds: 30),
-                SequenceStep(poseID: "supine_twist", seconds: 45),
+                SequenceStep(poseID: "downdog", seconds: 25),
+                SequenceStep(poseID: "lunge", seconds: 30),
+                SequenceStep(poseID: "warrior2", seconds: 25),
+                SequenceStep(poseID: "triangle", seconds: 25),
+                SequenceStep(poseID: "lunge", seconds: 30, otherSide: true),
+                SequenceStep(poseID: "warrior2", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "triangle", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "butterfly", seconds: 40),
+                SequenceStep(poseID: "seated_twist", seconds: 25),
+                SequenceStep(poseID: "seated_twist", seconds: 25, otherSide: true),
+                SequenceStep(poseID: "supine_twist", seconds: 30),
+                SequenceStep(poseID: "supine_twist", seconds: 30, otherSide: true),
             ]),
     ]
 }

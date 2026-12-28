@@ -25,3 +25,4 @@ shots/
 # Distribution archives and source material: never pushed
 *.zip
 **/reference/
+__pycache__/

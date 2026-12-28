@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "2.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "2.1"
+    CURRENT_PROJECT_VERSION: "3"
     DEVELOPMENT_TEAM: GU9WTSTX9M
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
@@ -37,6 +37,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
         ITSAppUsesNonExemptEncryption: false
+        CADisableMinimumFrameDurationOnPhone: true      # smooth 120 Hz movement on ProMotion iPhones
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

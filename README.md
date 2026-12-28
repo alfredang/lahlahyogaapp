@@ -12,9 +12,9 @@ poses and flows, is [lahlahyogaapp_android](https://github.com/alfredang/lahlahy
 
 ## Features
 
-- **24 animated poses.** A figure moves step by step into each pose. Slow it down, pause it, switch sides, or tap a picture to jump to a step.
+- **27 animated poses.** A figure moves step by step into each pose. Slow it down, pause it, switch sides, or tap a picture to jump to a step.
 - **Feel it here.** A warm glow shows where each pose is felt.
-- **6 timed flows**, from 3 to 6 minutes, each with a moving preview and a picture board of its poses.
+- **6 timed flows**, from 3 to 6 minutes. Each is one unbroken movement: every step starts from the pose before it, on both sides of the body.
 - **Guided session.** The figure enters each pose, holds it and breathes until the time is up. The screen stays on.
 - **Find poses by picture**, or search by English or Sanskrit name.
 - **Light, dark or system theme**, and layouts for iPhone and iPad.
@@ -22,9 +22,11 @@ poses and flows, is [lahlahyogaapp_android](https://github.com/alfredang/lahlahy
 
 ## How the demos work
 
-Each demo is a few key poses for one jointed figure, written in `scripts/motion/build_motions.py`. The script saves
-them to `motions.json`, which both apps share. The app works out the knees and elbows as the figure moves
-(two-bone inverse kinematics), so planted feet stay planted, and draws it with a SwiftUI `Canvas`. There are no videos.
+Each demo is a few key poses for one jointed figure (`scripts/motion/poses.py`), and each flow is a chain of them with
+the steps in between (`flows.py`). `motion_engine.py` turns them into smooth sampled curves: the figure never stops
+between two held poses, planted hands and feet do not slide, and the head follows the hips a moment later.
+`build_motions.py` checks the result and saves it to `motions.json`, which both apps share. The app works out the
+knees and elbows (two-bone inverse kinematics) and draws the figure with a SwiftUI `Canvas`. There are no videos.
 
 | Path | What it holds |
 |---|---|
@@ -46,11 +48,12 @@ xcodegen generate
 open LahLahYoga.xcodeproj
 ```
 
-To change a demo, edit `scripts/motion/build_motions.py`, then:
+To change a demo or a flow, edit `scripts/motion/poses.py` or `flows.py`, then:
 
 ```bash
 python3 scripts/motion/build_motions.py          # write and check
 scripts/motion/sheet.sh /tmp/sheet.png tree      # see it without a simulator
+scripts/motion/sheet.sh /tmp/flow.png --flow sun_a
 ```
 
 ## Privacy and safety

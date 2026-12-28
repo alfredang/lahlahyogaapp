@@ -15,6 +15,20 @@ struct SessionEngine {
     var remaining: Int { max(0, Int((Double(step.seconds) - elapsed).rounded(.up))) }
     var progress: Double { min(1, elapsed / Double(step.seconds)) }
 
+    /// The session a moment before or after now, for drawing between two ticks of the clock.
+    func shifted(by seconds: Double) -> SessionEngine {
+        guard running, !finished else { return self }
+        var e = self
+        if seconds > 0 { e.advance(by: seconds) } else { e.elapsed = max(0, elapsed + seconds) }
+        return e
+    }
+
+    /// The figure now. The flow is one movement, so each step starts from the pose before it.
+    var frame: MotionFrame { flowStep.frame(at: elapsed, of: Double(step.seconds)) }
+    var flowStep: FlowMotion.Step { sequence.motion.steps[stepIndex] }
+    /// Seconds in the finished pose; negative while still moving into it.
+    var held: Double { elapsed - flowStep.entryTime }
+
     mutating func advance(by seconds: Double) {
         guard running, !finished, seconds > 0 else { return }
         elapsed += seconds

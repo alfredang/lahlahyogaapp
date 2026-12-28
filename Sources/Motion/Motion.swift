@@ -1,71 +1,178 @@
 import Foundation
 import CoreGraphics
 
-/// One yoga demo: a jointed figure moving through a few key poses. Written by
-/// `scripts/motion/build_motions.py` into `motions.json`, which the Android app shares.
+/// One key of a movement: the figure travels into it along a sampled curve, then may rest there.
+/// Written by `scripts/motion/build_motions.py` into `motions.json`, which the Android app shares.
+struct MotionKey: Decodable {
+    let cue: String
+    let move: Double                 // seconds to get here from the key before
+    let hold: Double                 // seconds of rest
+    let order: DrawOrder
+    let end: [Double]                // the figure once it is here
+    let n: Int                       // samples on the way
+    let path: [Int: [Double]]        // the numbers that change on the way, with one extra sample at each end
+
+    enum DrawOrder: String, Decodable { case side, front, twist, open }
+    private enum CodingKeys: String, CodingKey { case cue, move, hold, order, end, n, path }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        cue = try c.decode(String.self, forKey: .cue)
+        move = try c.decode(Double.self, forKey: .move)
+        hold = try c.decode(Double.self, forKey: .hold)
+        order = try c.decode(DrawOrder.self, forKey: .order)
+        end = try c.decode([Double].self, forKey: .end)
+        n = try c.decode(Int.self, forKey: .n)
+        let columns = try c.decode([String: [Double]].self, forKey: .path)
+        path = Dictionary(uniqueKeysWithValues: columns.compactMap { k, v in Int(k).map { ($0, v) } })
+    }
+
+    var figure: FigurePose { FigurePose(end) }
+
+    /// The figure on its way here, at `p` from 0 to 1.
+    func figure(at p: Double) -> FigurePose {
+        guard n > 0, p < 1 else { return figure }
+        let x = max(0, p) * Double(n), i = min(Int(x), n - 1), f = x - Double(i)
+        var c = end
+        for (channel, v) in path {
+            // Catmull-Rom through the samples: no corners in the movement.
+            let (a, b, d, e) = (v[i], v[i + 1], v[i + 2], v[i + 3])
+            c[channel] = b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)))
+        }
+        return FigurePose(c)
+    }
+}
+
+/// What the figure stands on, and how much of it is in the picture.
+struct Stage {
+    let box: [Double]                // minX, minY, maxX, maxY in figure units
+    let wall: Double?                // x of a wall, when one is used
+}
+
+/// One yoga demo: a jointed figure moving through a few key poses.
 struct Motion: Decodable, Identifiable {
     let id: String
-    let box: [Double]          // minX, minY, maxX, maxY of the whole demo, in figure units
-    let top: Bool              // seen from above (lying poses that open sideways)
-    let wall: Double?          // x of a wall, when the pose uses one
-    let order: DrawOrder
-    let sides: Bool            // practised on both sides
+    let box: [Double]
+    let wall: Double?
+    let sides: Bool                  // practised on both sides
     let feel: [FeelZone]
     let keys: [MotionKey]
 
-    enum DrawOrder: String, Decodable { case side, front, twist, open }
-
-    static let resetTime = 1.3
     static let breathTime = 5.0
+    /// The way back retraces the way in, a little quicker.
+    static let returnSpeed = 1.35
+
+    var stage: Stage { Stage(box: box, wall: wall) }
+    /// Seen from above, as lying poses that open sideways are.
+    var top: Bool { finalFrame.pose.tilt > 0.5 }
 
     /// Seconds for the key poses to play once, without the way back.
-    var entryTime: Double { keys.enumerated().reduce(0) { $0 + ($1.offset == 0 ? 0 : $1.element.move) + $1.element.hold } }
-    var loopTime: Double { entryTime + Self.resetTime }
+    var entryTime: Double { keys.reduce(0) { $0 + $1.move + $1.hold } }
+    var loopTime: Double { entryTime + keys.reduce(0) { $0 + $1.move } / Self.returnSpeed }
 
     /// The time at which key `index` is reached.
-    func time(ofKey index: Int) -> Double {
-        var t = 0.0
-        for i in 0..<keys.count {
-            if i > 0 { t += keys[i].move }
-            if i == index { return t }
-            t += keys[i].hold
-        }
-        return 0
-    }
+    func time(ofKey index: Int) -> Double { keys[..<index].reduce(keys[index].move) { $0 + $1.move + $1.hold } }
 
-    /// The figure at `time`. A loop returns to the start; otherwise the last pose is held, breathing.
+    /// The figure at `time`. A loop goes back the way it came; otherwise the last pose is held, breathing.
     func frame(at time: Double, loops: Bool = true) -> MotionFrame {
         var t = max(0, time)
         if loops { t = t.truncatingRemainder(dividingBy: loopTime) }
-        for i in keys.indices {
-            let key = keys[i]
-            if i > 0 {
-                if t < key.move {
-                    let p = t / key.move
-                    return MotionFrame(pose: .mix(keys[i - 1].figure, key.figure, p, steps: !top), index: i, moving: p)
-                }
-                t -= key.move
-            }
-            let last = i == keys.count - 1
-            if t < key.hold || (last && !loops) {
-                var pose = key.figure
-                if last { pose.sl *= 1 + 0.02 * sin(t * 2 * .pi / Self.breathTime) * min(1, t / 0.6) }
-                return MotionFrame(pose: pose, index: i, moving: nil)
-            }
-            t -= key.hold
+        if !loops || t < entryTime { return MotionFrame.play(keys, at: t, for: loops ? entryTime : .infinity) }
+        t = (t - entryTime) * Self.returnSpeed
+        for key in keys.reversed() {
+            if t < key.move { return MotionFrame(pose: key.figure(at: 1 - t / key.move), index: 0, order: key.order) }
+            t -= key.move
         }
-        let p = min(1, t / Self.resetTime)
-        return MotionFrame(pose: .mix(keys[keys.count - 1].figure, keys[0].figure, p, steps: !top), index: 0, moving: nil)
+        return still(0)
     }
 
     var finalFrame: MotionFrame { still(keys.count - 1) }
-    func still(_ index: Int) -> MotionFrame { MotionFrame(pose: keys[index].figure, index: index, moving: nil) }
+    func still(_ index: Int) -> MotionFrame { MotionFrame(pose: keys[index].figure, index: index, order: keys[index].order) }
+}
+
+/// A whole flow as one unbroken movement. Each step starts from where the step before it ended.
+struct FlowMotion: Decodable, Identifiable {
+    struct Step: Decodable {
+        let pose: String
+        let other: Bool              // on the other side of the body
+        let box: [Double]            // around the finished pose, for its picture
+        let keys: [MotionKey]
+
+        /// Seconds to move into the pose.
+        var entryTime: Double { keys.reduce(0) { $0 + $1.move } + keys.dropLast().reduce(0) { $0 + $1.hold } }
+        var finalFrame: MotionFrame { MotionFrame(pose: keys[keys.count - 1].figure, index: keys.count - 1, order: keys[keys.count - 1].order) }
+
+        /// The figure `time` seconds into a step that lasts `length` seconds.
+        func frame(at time: Double, of length: Double) -> MotionFrame { MotionFrame.play(keys, at: max(0, time), for: length) }
+    }
+
+    let id: String
+    let box: [Double]
+    let wall: Double?
+    let steps: [Step]
+
+    var stage: Stage { Stage(box: box, wall: wall) }
+    /// Ends in the figure it starts with, so a preview can go round without a break.
+    var seamless: Bool { zip(steps[0].keys[0].end, steps[steps.count - 1].finalFrame.pose.c).allSatisfy { abs($0 - $1) < 1 } }
+
+    /// The flow without the long holds, for previews.
+    static let previewHold = 1.1
+    var previewTime: Double { steps.reduce(0) { $0 + $1.entryTime + Self.previewHold } }
+
+    func preview(at time: Double) -> MotionFrame {
+        var t = max(0, time).truncatingRemainder(dividingBy: previewTime)
+        for step in steps {
+            let length = step.entryTime + Self.previewHold
+            if t < length { return step.frame(at: t, of: length) }
+            t -= length
+        }
+        return steps[0].finalFrame
+    }
+}
+
+/// Carries the figure over from where it was when the user jumps to another moment.
+struct Glide {
+    let from: FigurePose
+    let start: Date
+    static let seconds = 0.9
+
+    func apply(to frame: MotionFrame, at date: Date) -> MotionFrame {
+        let p = date.timeIntervalSince(start) / Self.seconds
+        guard p < 1 else { return frame }
+        var f = frame
+        f.pose = .mix(from, frame.pose, max(0, p))
+        f.moving = nil
+        return f
+    }
 }
 
 struct MotionFrame {
     var pose: FigurePose
-    var index: Int
-    var moving: Double?        // 0…1 while moving into key `index`
+    var index: Int                   // the key being shown or moved into
+    var order: MotionKey.DrawOrder
+    var moving: Double?              // 0…1 while moving into key `index`
+    var key: MotionKey?              // that key, for the arrow that shows the way
+
+    /// Plays keys once and holds the last one, breathing, until `length`.
+    static func play(_ keys: [MotionKey], at time: Double, for length: Double) -> MotionFrame {
+        var t = time, start = 0.0
+        for (i, key) in keys.enumerated() {
+            if t < key.move {
+                let p = t / key.move, before = i > 0 ? keys[i - 1].order : key.order
+                return MotionFrame(pose: key.figure(at: p), index: i, order: p < 0.5 ? before : key.order, moving: p, key: key)
+            }
+            t -= key.move
+            start += key.move
+            let last = i == keys.count - 1
+            if t < key.hold || last {
+                let rest = last ? length - start : key.hold
+                return MotionFrame(pose: key.figure.breathing(t, rest: rest), index: i, order: key.order)
+            }
+            t -= key.hold
+            start += key.hold
+        }
+        return MotionFrame(pose: keys[0].figure, index: 0, order: keys[0].order)
+    }
 }
 
 /// Where a pose is felt; drawn as a warm glow on the figure.
@@ -92,64 +199,59 @@ enum FeelZone: String, Decodable, CaseIterable {
     }
 }
 
-struct MotionKey: Decodable {
-    let cue: String
-    let move: Double
-    let hold: Double
-    let figure: FigurePose
-
-    private enum CodingKeys: String, CodingKey { case cue, move, hold }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        cue = try c.decode(String.self, forKey: .cue)
-        move = try c.decode(Double.self, forKey: .move)
-        hold = try c.decode(Double.self, forKey: .hold)
-        figure = try FigurePose(from: decoder)
-    }
-}
-
-/// The figure's controls: hips, spine and head angles, and targets for hands and feet.
+/// The figure's controls, as the row of numbers in motions.json (`CH` in scripts/motion/motion_engine.py).
 /// Angles are degrees from "up", clockwise. `n` is the limb near the viewer, `f` the far one.
-struct FigurePose: Decodable {
-    var p: [Double]            // centre of the hips
-    var s: [Double]            // lower and upper spine angles
-    var sl: Double             // spine length factor (breath, leaning towards the viewer)
-    var h: Double              // head angle
-    var yaw: Double            // 1 looks right, 0 at the viewer, -1 left
-    var t: [Double]            // how far hips and shoulders face the viewer
-    var hn: [Double], hf: [Double]
-    var en: Double, ef: Double
-    var gn: Double, gf: Double // hand angles
-    var an: [Double], af: [Double]
-    var kn: Double, kf: Double
-    var fn: Double, ff: Double // foot angles
-    var fl: Double             // foot length factor
-    var arc: [Double]          // how far each hand swings out on the way here, round the shoulder
+struct FigurePose {
+    static let channels = 28
+    var c: [Double]
+    init(_ c: [Double]) { self.c = c }
 
-    static func mix(_ a: FigurePose, _ b: FigurePose, _ time: Double, steps: Bool) -> FigurePose {
-        let e = time * time * time * (time * (time * 6 - 15) + 10)
-        func v(_ x: Double, _ y: Double) -> Double { x + (y - x) * e }
-        func pt(_ x: [Double], _ y: [Double]) -> [Double] { [v(x[0], y[0]), v(x[1], y[1])] }
-        func angle(_ x: Double, _ y: Double) -> Double { x + (y - x).remainder(dividingBy: 360) * e }
-        // A foot that travels along the floor is lifted a little, like a real step.
-        func foot(_ x: [Double], _ y: [Double]) -> [Double] {
-            var r = pt(x, y)
-            if steps, x[1] < 14, y[1] < 14 { r[1] += min(9, abs(y[0] - x[0]) * 0.16) * sin(.pi * e) }
-            return r
-        }
-        func hand(_ x: [Double], _ y: [Double], _ arc: Double) -> [Double] {
-            var r = pt(x, y)
-            r[0] += arc * sin(.pi * e)
-            return r
-        }
-        return FigurePose(p: pt(a.p, b.p), s: [angle(a.s[0], b.s[0]), angle(a.s[1], b.s[1])], sl: v(a.sl, b.sl),
-                          h: angle(a.h, b.h), yaw: v(a.yaw, b.yaw), t: pt(a.t, b.t),
-                          hn: hand(a.hn, b.hn, b.arc[0]), hf: hand(a.hf, b.hf, b.arc[1]), en: v(a.en, b.en), ef: v(a.ef, b.ef),
-                          gn: angle(a.gn, b.gn), gf: angle(a.gf, b.gf),
-                          an: foot(a.an, b.an), af: foot(a.af, b.af), kn: v(a.kn, b.kn), kf: v(a.kf, b.kf),
-                          fn: angle(a.fn, b.fn), ff: angle(a.ff, b.ff), fl: v(a.fl, b.fl), arc: b.arc)
+    var p: CGPoint { CGPoint(x: c[0], y: c[1]) }             // centre of the hips
+    var s1: Double { c[2] }                                  // lower and upper spine angles
+    var s2: Double { c[3] }
+    var sl: Double { get { c[4] } set { c[4] = newValue } }  // spine length factor (breath, leaning towards the viewer)
+    var h: Double { c[5] }                                   // head angle
+    var yaw: Double { c[6] }                                 // 1 looks right, 0 at the viewer, -1 left
+    var hipTurn: Double { c[7] }                             // how far hips and shoulders face the viewer
+    var chestTurn: Double { c[8] }
+    var hn: CGPoint { CGPoint(x: c[9], y: c[10]) }
+    var hf: CGPoint { CGPoint(x: c[11], y: c[12]) }
+    var en: Double { c[13] }
+    var ef: Double { c[14] }
+    var gn: Double { c[15] }                                 // hand angles
+    var gf: Double { c[16] }
+    var an: CGPoint { CGPoint(x: c[17], y: c[18]) }
+    var af: CGPoint { CGPoint(x: c[19], y: c[20]) }
+    var kn: Double { c[21] }
+    var kf: Double { c[22] }
+    var fn: Double { c[23] }                                 // foot angles
+    var ff: Double { c[24] }
+    var fl: Double { c[25] }                                 // foot length factor
+    var tilt: Double { c[26] }                               // 0 seen from the side, 1 from above
+    var wall: Double { c[27] }                               // how visible the wall is
+
+    /// The chest rises and falls; the breath fades in after arriving and out before leaving.
+    func breathing(_ t: Double, rest: Double) -> FigurePose {
+        guard rest > 1.5 else { return self }
+        let strength = min(1, t / 1.2, max(0, rest - t) / 1.2)
+        let breath = sin(t * 2 * .pi / Motion.breathTime) * strength
+        var q = self
+        q.sl *= 1 + 0.02 * breath
+        q.c[5] -= 1.2 * breath * (yaw < 0 ? -1 : 1) * abs(yaw)
+        return q
     }
+
+    /// Part of the way from one figure to another, for jumps the user asks for.
+    static func mix(_ a: FigurePose, _ b: FigurePose, _ p: Double) -> FigurePose {
+        let e = p * p * (3 - 2 * p)
+        var c = a.c
+        for i in c.indices {
+            let d = b.c[i] - a.c[i]
+            c[i] += (angles.contains(i) ? d.remainder(dividingBy: 360) : d) * e
+        }
+        return FigurePose(c)
+    }
+    private static let angles: Set<Int> = [2, 3, 5, 15, 16, 23, 24]
 }
 
 /// Solved joint positions, in figure units (y up).
@@ -166,19 +268,19 @@ struct Skeleton {
     var legN, legF, armN, armF: Limb
 
     init(_ q: FigurePose) {
-        pelvis = CGPoint(x: q.p[0], y: q.p[1])
-        mid = pelvis + direction(q.s[0]) * (Size.spine1 * q.sl)
-        chest = mid + direction(q.s[1]) * (Size.spine2 * q.sl)
+        pelvis = q.p
+        mid = pelvis + direction(q.s1) * (Size.spine1 * q.sl)
+        chest = mid + direction(q.s2) * (Size.spine2 * q.sl)
         head = chest + direction(q.h) * Size.head
-        let hips = across(q.s[0]) * (Size.hipWidth * q.t[0])
-        let shoulders = across(q.s[1]) * (Size.shoulderWidth * q.t[1])
+        let hips = across(q.s1) * (Size.hipWidth * q.hipTurn)
+        let shoulders = across(q.s2) * (Size.shoulderWidth * q.chestTurn)
 
-        func leg(_ root: CGPoint, _ a: [Double], _ bend: Double, _ foot: Double) -> Limb {
-            let (joint, end) = Self.reach(root, CGPoint(x: a[0], y: a[1]), Size.thigh, Size.shin, bend)
+        func leg(_ root: CGPoint, _ a: CGPoint, _ bend: Double, _ foot: Double) -> Limb {
+            let (joint, end) = Self.reach(root, a, Size.thigh, Size.shin, bend)
             return Limb(root: root, joint: joint, end: end, tip: end + direction(foot) * (Size.foot * q.fl))
         }
-        func arm(_ root: CGPoint, _ a: [Double], _ bend: Double, _ hand: Double) -> Limb {
-            let (joint, end) = Self.reach(root, CGPoint(x: a[0], y: a[1]), Size.upperArm, Size.foreArm, bend)
+        func arm(_ root: CGPoint, _ a: CGPoint, _ bend: Double, _ hand: Double) -> Limb {
+            let (joint, end) = Self.reach(root, a, Size.upperArm, Size.foreArm, bend)
             return Limb(root: root, joint: joint, end: end, tip: end + direction(hand) * Size.hand)
         }
         legN = leg(pelvis + hips, q.an, q.kn, q.fn)

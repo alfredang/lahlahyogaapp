@@ -45,7 +45,7 @@ final class AppUITests: XCTestCase {
         let before = time.label
         sleep(3)
         XCTAssertNotEqual(before, time.label, "the countdown runs")
-        for _ in 0..<6 { app.buttons["Next pose"].tap() }
+        for _ in 0..<10 { app.buttons["Next pose"].tap() }
         XCTAssertTrue(app.staticTexts["Session complete"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["start-session"].waitForExistence(timeout: 5))

@@ -9,8 +9,11 @@
 - Show, don't tell: poses are taught by the animated figure. The text steps in `Yoga.swift` are for VoiceOver.
 
 ## Demos
-- Edit `scripts/motion/build_motions.py`, never `motions.json`. It writes both apps' files; any `CHECK` line is a fault.
-- A hand that passes the shoulder needs `arc=` so the elbow does not whip (`testNothingJumps` catches it).
+- Edit `scripts/motion/poses.py` and `flows.py`, never `motions.json`. `build_motions.py` writes both apps' files; any `CHECK` line is a fault.
+- A flow is one movement: a step starts where the last one ended. Link keys go in between, and nothing cross-fades.
+- Front-view poses are `swap()`ped when the figure turns from looking right; `line=` / `via=` steer a hand.
+- Look at the film strip before the app: `sheet.sh out.png tree` or `sheet.sh out.png --flow sun_a`.
+- The steps in `Yoga.swift` and `flows.py` must match (`testFlowsMatchTheirMovement`).
 - `Motion.swift` / `FigureRenderer.swift` and the Android `Motion.kt` / `FigureRenderer.kt` mirror each other: change both.
 - After changing poses or flows in `Yoga.swift`, run `scripts/motion/export_library.sh`.
 - Icon: `scripts/icon/make_icon.swift`. Play feature graphic: `scripts/icon/feature.sh`.

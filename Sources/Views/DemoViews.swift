@@ -20,20 +20,21 @@ final class DemoClock {
     private func hold() { base = time(at: .now); since = .now }
 }
 
-/// One drawn frame of a demo.
+/// One drawn frame of a demo or a flow.
 struct FigureCanvas: View {
-    let motion: Motion
+    let stage: Stage
     let frame: MotionFrame
     var mirrored = false
     var showsMat = true
     var showsPath = false
+    var zones: [FeelZone] = []
     var feel = 0.0
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Canvas { context, size in
-            FigureRenderer(motion: motion, palette: scheme == .dark ? .dark : .light, mirrored: mirrored,
-                           showsMat: showsMat, showsPath: showsPath, feel: feel)
+            FigureRenderer(stage: stage, palette: scheme == .dark ? .dark : .light, mirrored: mirrored,
+                           showsMat: showsMat, showsPath: showsPath, zones: zones, feel: feel)
                 .draw(frame, in: context, size: size)
         }
         .accessibilityHidden(true)
@@ -49,7 +50,19 @@ struct StillFigure: View, Equatable {
 
     var body: some View {
         let motion = MotionLibrary.motion(id)
-        FigureCanvas(motion: motion, frame: motion.still(key ?? motion.keys.count - 1), mirrored: mirrored, showsMat: showsMat)
+        FigureCanvas(stage: motion.stage, frame: motion.still(key ?? motion.keys.count - 1), mirrored: mirrored, showsMat: showsMat)
+    }
+}
+
+/// One step of a flow, finished: the same figure, facing the same way, as in the flow itself.
+struct StepFigure: View, Equatable {
+    let flow: String
+    let index: Int
+    var showsMat = true
+
+    var body: some View {
+        let motion = MotionLibrary.flow(flow), step = motion.steps[index]
+        FigureCanvas(stage: Stage(box: step.box, wall: motion.wall), frame: step.finalFrame, showsMat: showsMat)
     }
 }
 
@@ -63,35 +76,32 @@ struct LoopingFigure: View {
 
     var body: some View {
         if reduceMotion {
-            FigureCanvas(motion: motion, frame: motion.finalFrame, feel: feel ? 1 : 0)
+            FigureCanvas(stage: motion.stage, frame: motion.finalFrame, zones: motion.feel, feel: feel ? 1 : 0)
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 60)) { timeline in
                 let now = timeline.date.timeIntervalSinceReferenceDate
-                FigureCanvas(motion: motion, frame: feel ? motion.finalFrame : motion.frame(at: now + offset),
-                             feel: feel ? 0.72 + 0.28 * sin(now * 2.4) : 0)
+                FigureCanvas(stage: motion.stage, frame: feel ? motion.finalFrame : motion.frame(at: now + offset),
+                             zones: motion.feel, feel: feel ? 0.72 + 0.28 * sin(now * 2.4) : 0)
             }
         }
     }
 }
 
-/// Plays a whole flow in miniature: each pose moves into place, then gives way to the next.
+/// Plays a whole flow from start to end as one movement, without the long holds.
 struct FlowPreview: View {
     let sequence: YogaSequence
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let beat = 2.4
+    @State private var start = Date.now
 
     var body: some View {
         if reduceMotion {
-            StillFigure(id: sequence.steps[sequence.steps.count / 2].poseID)
+            StepFigure(flow: sequence.id, index: sequence.steps.count / 2)
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
-                let now = timeline.date.timeIntervalSinceReferenceDate
-                let index = Int(now / beat) % sequence.steps.count
-                let local = now.truncatingRemainder(dividingBy: beat)
-                let motion = sequence.steps[index].pose.motion
-                let last = motion.keys.count - 1
-                FigureCanvas(motion: motion, frame: motion.frame(at: motion.time(ofKey: last) - motion.keys[last].move + local, loops: false))
-                    .opacity(min(1, min(local, beat - local) * 6))
+            let flow = sequence.motion, length = flow.previewTime, seamless = flow.seamless
+            TimelineView(.animation(minimumInterval: 1.0 / 60)) { timeline in
+                let t = max(0, timeline.date.timeIntervalSince(start)).truncatingRemainder(dividingBy: length)
+                FigureCanvas(stage: flow.stage, frame: flow.preview(at: t))
+                    .opacity(seamless ? 1 : min(1, min(t, length - t) * 2.5))
             }
         }
     }

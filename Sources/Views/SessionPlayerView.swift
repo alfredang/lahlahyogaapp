@@ -7,6 +7,7 @@ struct SessionPlayerView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var engine: SessionEngine
     @State private var last = Date.now
+    @State private var glide: Glide?
 
     init(sequence: YogaSequence) {
         self.sequence = sequence
@@ -15,7 +16,8 @@ struct SessionPlayerView: View {
         _engine = State(initialValue: engine)
     }
 
-    private let ticker = Timer.publish(every: 1.0 / 30, on: .main, in: .common).autoconnect()
+    /// Moves the countdown on. The figure is drawn at the full rate of the screen, between these ticks.
+    private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
@@ -36,10 +38,7 @@ struct SessionPlayerView: View {
     // MARK: Session
 
     private var session: some View {
-        let pose = engine.step.pose, motion = pose.motion
-        let frame = reduceMotion ? motion.finalFrame : motion.frame(at: engine.elapsed, loops: false)
-        let holding = engine.elapsed > motion.time(ofKey: motion.keys.count - 1)
-        return VStack(spacing: 14) {
+        VStack(spacing: 14) {
             HStack {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.headline).foregroundStyle(Theme.ink)
@@ -62,23 +61,23 @@ struct SessionPlayerView: View {
                 .accessibilityLabel("Pose \(engine.stepIndex + 1) of \(sequence.steps.count)")
             }
 
-            VStack(spacing: 10) {
-                FigureCanvas(motion: motion, frame: frame, showsPath: true)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .id(engine.stepIndex)
-                    .transition(.opacity)
-                Text(holding ? breath(engine.elapsed - motion.time(ofKey: motion.keys.count - 1)) : motion.keys[frame.index].cue)
-                    .font(.title3.weight(.semibold)).foregroundStyle(Theme.accent)
+            TimelineView(.animation(paused: reduceMotion || !engine.running)) { timeline in
+                let now = engine.shifted(by: min(0.5, timeline.date.timeIntervalSince(last)))
+                VStack(spacing: 10) {
+                    FigureCanvas(stage: sequence.motion.stage, frame: figure(now, at: timeline.date), showsPath: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Text(now.held > 0 || reduceMotion ? breath(max(0, now.held)) : now.flowStep.keys[now.frame.index].cue)
+                        .font(.title3.weight(.semibold)).foregroundStyle(Theme.accent)
+                }
             }
             .appCard()
-            .animation(.easeInOut(duration: 0.4), value: engine.stepIndex)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(pose.steps.joined(separator: " "))
+            .accessibilityLabel(engine.step.pose.steps.joined(separator: " "))
 
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(pose.name).font(.title2.bold()).foregroundStyle(Theme.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Text(engine.step.title).font(.title2.bold()).foregroundStyle(Theme.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     Text(formatTime(engine.remaining))
                         .font(.system(size: 48, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(Theme.ink)
@@ -87,28 +86,42 @@ struct SessionPlayerView: View {
                 Spacer(minLength: 0)
                 if let next = engine.next {
                     VStack(spacing: 2) {
-                        StillFigure(id: next.poseID, showsMat: false).equatable().frame(width: 84, height: 62)
+                        StepFigure(flow: sequence.id, index: engine.stepIndex + 1, showsMat: false).equatable().frame(width: 84, height: 62)
                         Text("Next").font(.caption.weight(.semibold)).foregroundStyle(Theme.mutedInk)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Next: \(next.pose.name)")
+                    .accessibilityLabel("Next: \(next.title)")
                 }
             }
             .padding(.horizontal, 4)
 
             HStack(spacing: 28) {
-                control("backward.fill", "Previous pose") { engine.back() }
-                Button { engine.running.toggle() } label: {
+                control("backward.fill", "Previous pose") { jump { $0.back() } }
+                Button { last = .now; engine.running.toggle() } label: {
                     Image(systemName: engine.running ? "pause.fill" : "play.fill")
                         .font(.system(size: 28)).foregroundStyle(Theme.onEmber)
                         .frame(width: 76, height: 76)
                         .background(Theme.ember, in: Circle())
                 }
                 .accessibilityLabel(engine.running ? "Pause" : "Resume")
-                control("forward.fill", "Next pose") { engine.skip() }
+                control("forward.fill", "Next pose") { jump { $0.skip() } }
             }
         }
         .padding(16)
+    }
+
+    private func figure(_ now: SessionEngine, at date: Date) -> MotionFrame {
+        if reduceMotion { return now.flowStep.finalFrame }
+        return glide?.apply(to: now.frame, at: date) ?? now.frame
+    }
+
+    /// Next and Previous move the figure over from where it is, and carry on playing.
+    private func jump(_ change: (inout SessionEngine) -> Void) {
+        let date = Date.now
+        glide = Glide(from: figure(engine.shifted(by: min(0.5, date.timeIntervalSince(last))), at: date).pose, start: date)
+        change(&engine)
+        engine.running = true
+        last = date
     }
 
     /// The figure's chest rises for half a breath and falls for the other half.

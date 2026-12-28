@@ -85,8 +85,8 @@ struct SequenceDetailView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: width == .regular ? 170 : 100, maximum: 220), spacing: 10)], spacing: 10) {
                     ForEach(Array(sequence.steps.enumerated()), id: \.offset) { i, step in
                         VStack(spacing: 6) {
-                            StillFigure(id: step.poseID).equatable().frame(height: width == .regular ? 140 : 82)
-                            Text(step.pose.name)
+                            StepFigure(flow: sequence.id, index: i).equatable().frame(height: width == .regular ? 140 : 82)
+                            Text(step.title)
                                 .font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2, reservesSpace: true)
@@ -96,7 +96,7 @@ struct SequenceDetailView: View {
                         .frame(maxWidth: .infinity)
                         .appCard(padding: 10)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(i + 1). \(step.pose.name), \(step.seconds) seconds")
+                        .accessibilityLabel("\(i + 1). \(step.title), \(step.seconds) seconds")
                     }
                 }
             }

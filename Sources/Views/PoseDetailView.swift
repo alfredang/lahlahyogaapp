@@ -5,6 +5,7 @@ struct PoseDetailView: View {
     let pose: Pose
     @State private var clock = DemoClock()
     @State private var mirrored = false
+    @State private var glide: Glide?
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -33,6 +34,10 @@ struct PoseDetailView: View {
         .navigationTitle(pose.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.background, for: .navigationBar)
+        .task(id: glide?.start) {
+            guard glide != nil, (try? await Task.sleep(for: .seconds(Glide.seconds + 0.1))) != nil else { return }
+            glide = nil
+        }
         .onAppear {
             guard reduceMotion else { return }
             clock.pause()
@@ -52,10 +57,10 @@ struct PoseDetailView: View {
                     .accessibilityLabel("Hold for \(pose.defaultHold) seconds")
                 DifficultyPips(difficulty: pose.difficulty)
             }
-            TimelineView(.animation(minimumInterval: 1.0 / 40, paused: !clock.playing)) { timeline in
-                let frame = motion.frame(at: clock.time(at: timeline.date))
+            TimelineView(.animation(paused: !clock.playing && glide == nil)) { timeline in
+                let frame = figure(at: timeline.date)
                 VStack(spacing: 8) {
-                    FigureCanvas(motion: motion, frame: frame, mirrored: mirrored, showsPath: true)
+                    FigureCanvas(stage: motion.stage, frame: frame, mirrored: mirrored, showsPath: true)
                         .frame(maxWidth: .infinity)
                         .frame(height: height)
                     Text(motion.keys[frame.index].cue)
@@ -71,6 +76,19 @@ struct PoseDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .appCard()
+    }
+
+    private func figure(at date: Date) -> MotionFrame {
+        let frame = motion.frame(at: clock.time(at: date))
+        return glide?.apply(to: frame, at: date) ?? frame
+    }
+
+    /// Moves the figure to one of its steps and stops there to be looked at.
+    private func show(step i: Int) {
+        let from = figure(at: .now).pose
+        clock.pause()
+        clock.seek(to: motion.time(ofKey: i) - (i > 0 ? 0.001 : 0))      // still in this step, not yet on the way to the next
+        glide = reduceMotion ? nil : Glide(from: from, start: .now)
     }
 
     private var controls: some View {
@@ -101,7 +119,7 @@ struct PoseDetailView: View {
             let current = motion.frame(at: clock.time(at: timeline.date)).index
             HStack(alignment: .top, spacing: 8) {
                 ForEach(motion.keys.indices, id: \.self) { i in
-                    Button { clock.seek(to: motion.time(ofKey: i)) } label: {
+                    Button { show(step: i) } label: {
                         VStack(spacing: 6) {
                             StillFigure(id: pose.id, key: i, mirrored: mirrored)
                                 .equatable()
